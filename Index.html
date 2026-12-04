@@ -1,1916 +1,2024 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProTint • Paint Grammage Calculator & Visualizer</title>
-    <style>
-        :root {
-            --bg: #000000;
-            --panel-bg: #0a0a0c;
-            --panel-border: #1f1f24;
-            --text-main: #f0f0f5;
-            --text-muted: #8a8a96;
-            --accent: #00e5ff;
-            --accent-dim: #007a8a;
-            --accent-glow: rgba(0, 229, 255, 0.15);
-            --success: #00ff88;
-            --warning: #ffaa00;
-            --danger: #ff3366;
-            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            --font-mono: "SF Mono", "Fira Code", "Courier New", monospace;
-            --radius: 12px;
-            --radius-sm: 6px;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محلل السكر والوجبات بالذكاء الاصطناعي</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 14px;
+      transition: background 0.25s ease, padding 0.2s ease;
+    }
+    .box {
+      max-width: 660px;
+      margin: 0 auto;
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      transition: max-width 0.25s ease, padding 0.2s ease, border-radius 0.2s ease;
+    }
+    .workspace-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pane-left, .pane-right {
+      min-width: 0;
+    }
+    .disclaimer-modal {
+      background: #0b1324;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .disclaimer-modal.hidden {
+      display: none;
+    }
+    .disclaimer-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #fbbf24;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .disclaimer-text {
+      font-size: 12.5px;
+      color: #f8fafc;
+      line-height: 1.55;
+      margin-bottom: 8px;
+    }
+    .disclaimer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .disclaimer-timer {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .ok-disclaimer-btn {
+      background: #059669;
+      color: #ffffff;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0;
+      color: #38bdf8;
+    }
+    .device-badge {
+      font-size: 11px;
+      color: #bae6fd;
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .gear-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .settings-panel {
+      display: none;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .settings-panel.open {
+      display: block;
+    }
+    .bg-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .bg-card-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #7dd3fc;
+      margin-bottom: 7px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+    }
+    input[type="password"], input[type="text"], input[type="number"], select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+    }
+    .settings-panel input, .settings-panel select, .bg-card input, .bg-card select {
+      background: #1e293b;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .col {
+      flex: 1;
+      min-width: 120px;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: bold;
+      cursor: pointer;
+      flex: 1;
+    }
+    button.analyze {
+      background: #059669;
+      width: 100%;
+      margin-top: 6px;
+    }
+    button.test-btn {
+      background: #0284c7;
+    }
+    button.save-close-btn {
+      background: #334155;
+      border: 1px solid #64748b;
+    }
+    button.cap-btn {
+      background: #d97706;
+      color: #fff;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      flex: 0 0 auto;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    video, img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 6px;
+      display: none;
+    }
+    canvas { display: none; }
+    .status {
+      font-size: 12.5px;
+      color: #7dd3fc;
+      margin: 7px 0;
+      min-height: 16px;
+    }
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 6px;
+      flex-wrap: wrap;
+    }
+    .list-header h2 {
+      font-size: 14px;
+      margin: 0;
+      color: #e2e8f0;
+    }
+    .add-ing-btn {
+      background: #0284c7;
+      padding: 6px 10px;
+      font-size: 12px;
+      flex: 0 0 auto;
+    }
+    .add-ing-form {
+      display: none;
+      background: #0f172a;
+      border: 1px dashed #38bdf8;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .add-ing-form.open {
+      display: block;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      font-size: 13.5px;
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .item-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .food-badge {
+      font-size: 18px;
+      line-height: 1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 5px 7px;
+    }
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .g-inp {
+      width: 72px !important;
+      margin-bottom: 0 !important;
+      padding: 5px !important;
+      text-align: center;
+    }
+    .mini-btn {
+      padding: 5px 8px;
+      font-size: 12px;
+      flex: 0 0 auto;
+    }
+    .edit-box {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #334155;
+    }
+    .edit-box.open {
+      display: block;
+    }
+    .edit-box input {
+      background: #1e293b;
+      margin-bottom: 6px;
+    }
+    .result {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      line-height: 1.55;
+      font-weight: bold;
+      font-size: 13.5px;
+    }
+    .ok { background: #065f46; color: #ecfdf5; }
+    .mid { background: #92400e; color: #fffbeb; }
+    .bad { background: #991b1b; color: #fef2f2; }
+    .curve-box {
+      margin-top: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .curve-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .curve-header h3 {
+      margin: 0;
+      font-size: 14.5px;
+      color: #38bdf8;
+    }
+    .med-note {
+      font-size: 11.5px;
+      color: #6ee7b7;
+      background: #064e3b33;
+      border: 1px solid #065f46;
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-bottom: 7px;
+      line-height: 1.45;
+    }
+    .dose-alert {
+      font-size: 11.5px;
+      color: #fde68a;
+      background: #78350f66;
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-bottom: 7px;
+      line-height: 1.45;
+      display: none;
+    }
+    .dose-alert.show {
+      display: block;
+    }
+    .target-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .target-inp {
+      width: 95px !important;
+      margin-bottom: 0 !important;
+      padding: 5px 8px !important;
+      background: #1e293b !important;
+    }
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot-nodrug { width: 10px; height: 10px; border-radius: 50%; background: #38bdf8; display: inline-block; }
+    .dot-drug { width: 10px; height: 10px; border-radius: 50%; background: #34d399; display: inline-block; }
+    .dot-normal { width: 10px; height: 10px; border-radius: 50%; background: #a78bfa; display: inline-block; }
+    .dot-target { width: 12px; height: 2px; background: #f59e0b; display: inline-block; }
+    .curve-stats {
+      font-size: 11.5px;
+      color: #e2e8f0;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-bottom: 7px;
+      line-height: 1.55;
+    }
+    .point-inspector {
+      font-size: 11.5px;
+      color: #f8fafc;
+      background: #172554;
+      border: 1px solid #3b82f6;
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-bottom: 7px;
+      line-height: 1.55;
+    }
+    #curveCanvas {
+      width: 100%;
+      height: 250px;
+      display: block;
+      background: #131c31;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .note {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* على الطابليت والبيسي: عرض جنباً إلى جنب في مستوى واحد لتفادي التمرير الطويل */
+    @media (min-width: 720px) {
+      body {
+        padding: 12px 16px;
+        background: radial-gradient(circle at top, #172554 0%, #0f172a 60%);
+      }
+      .box {
+        max-width: 1260px;
+        padding: 14px 16px;
+        border-radius: 14px;
+      }
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+      .curve-box {
+        margin-top: 0;
+        padding: 10px 12px;
+      }
+      #curveCanvas {
+        height: 235px;
+      }
+      video, img {
+        max-height: 155px;
+      }
+    }
 
-        body {
-            background-color: var(--bg);
-            color: var(--text-main);
-            font-family: var(--font-sans);
-            line-height: 1.5;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg); }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #555; }
-
-        header {
-            padding: 16px 24px;
-            border-bottom: 1px solid var(--panel-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--bg);
-            z-index: 10;
-            gap: 12px;
-        }
-        .logo { font-weight: 700; font-size: 1.2rem; letter-spacing: 2px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
-        .logo-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 10px var(--accent); }
-        
-        .lang-switcher { position: relative; display: flex; align-items: center; }
-        .lang-btn {
-            background: #111; border: 1px solid var(--panel-border); color: var(--text-main);
-            padding: 8px 12px; border-radius: var(--radius-sm); font-family: var(--font-mono);
-            font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center;
-            gap: 6px; transition: all 0.2s;
-        }
-        .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
-        .lang-dropdown {
-            position: absolute; top: calc(100% + 6px); right: 0; background: #0a0a0c;
-            border: 1px solid var(--panel-border); border-radius: var(--radius-sm);
-            min-width: 140px; z-index: 1000; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-            display: none; overflow: hidden;
-        }
-        .lang-dropdown.show { display: block; }
-        .lang-option {
-            padding: 10px 14px; cursor: pointer; font-size: 0.85rem; transition: background 0.15s;
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        .lang-option:hover { background: var(--accent-glow); color: var(--accent); }
-        .lang-option.active { background: var(--accent-dim); color: #fff; font-weight: bold; }
-
-        .app-grid {
-            flex: 1; display: grid; grid-template-columns: 340px 1fr 420px;
-            gap: 16px; padding: 16px; overflow: hidden;
-        }
-
-        @media (max-width: 1250px) {
-            .app-grid { grid-template-columns: 300px 1fr; }
-            .panel-right { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        }
-        @media (max-width: 900px) {
-            body { overflow: auto; height: auto; }
-            .app-grid { display: flex; flex-direction: column; }
-            .panel-right { display: flex; flex-direction: column; }
-        }
-
-        .panel {
-            background-color: var(--panel-bg); border: 1px solid var(--panel-border);
-            border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column;
-            gap: 16px; overflow-y: auto; position: relative; min-width: 0;
-        }
-        .panel-title {
-            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px;
-            color: var(--text-muted); font-family: var(--font-mono); display: flex;
-            justify-content: space-between; align-items: center; border-bottom: 1px solid var(--panel-border);
-            padding-bottom: 10px; gap: 10px; flex-wrap: wrap;
-        }
-
-        .color-inputs { display: flex; flex-direction: column; gap: 12px; }
-        .input-row { display: flex; gap: 8px; align-items: center; }
-        input[type="color"] {
-            -webkit-appearance: none; border: none; width: 44px; height: 44px;
-            border-radius: var(--radius-sm); cursor: pointer; background: none; padding: 0;
-            overflow: hidden; flex-shrink: 0;
-        }
-        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-        input[type="color"]::-webkit-color-swatch { border: 1px solid var(--panel-border); border-radius: var(--radius-sm); }
-        .input-box {
-            background: #000; border: 1px solid var(--panel-border); color: var(--accent);
-            padding: 10px 12px; border-radius: var(--radius-sm); font-family: var(--font-mono);
-            font-size: 0.9rem; width: 100%; outline: none; transition: border-color 0.2s; min-width: 0;
-        }
-        .input-box:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
-        .rgb-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-        .rgb-group label { font-size: 0.7rem; color: var(--text-muted); text-align: center; display: block; margin-bottom: 2px; }
-        .rgb-group input { text-align: center; }
-
-        .drop-zone {
-            border: 2px dashed var(--panel-border); border-radius: var(--radius-sm);
-            padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s;
-            background: #050505; position: relative; overflow: hidden; min-height: 100px;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: var(--accent-glow); }
-        .drop-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-        .drop-text { font-size: 0.8rem; color: var(--text-muted); pointer-events: none; }
-
-        .canvas-container { display: none; width: 100%; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--panel-border); background: #000; }
-        .canvas-container.active { display: flex; flex-direction: column; }
-        .image-preview-header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 8px 12px; background: #151515; border-bottom: 1px solid var(--panel-border);
-        }
-        .image-preview-title { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; }
-        .image-actions { display: flex; gap: 6px; }
-        .img-btn {
-            background: transparent; border: 1px solid var(--panel-border); color: var(--text-main);
-            padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer;
-            transition: all 0.2s; font-family: var(--font-sans);
-        }
-        .img-btn:hover { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
-        .img-btn.danger:hover { background: rgba(255, 51, 102, 0.15); border-color: var(--danger); color: var(--danger); }
-        .canvas-wrapper { position: relative; width: 100%; cursor: crosshair; display: flex; justify-content: center; background: #000; }
-        canvas { display: block; max-width: 100%; max-height: 250px; object-fit: contain; }
-        #loupe {
-            position: absolute; width: 80px; height: 80px; border-radius: 50%;
-            border: 2px solid var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.8);
-            pointer-events: none; display: none; background-color: #000; z-index: 100; overflow: hidden;
-        }
-        .presets { display: flex; gap: 6px; flex-wrap: wrap; }
-        .preset-chip {
-            width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
-            border: 1px solid var(--panel-border); transition: transform 0.1s;
-        }
-        .preset-chip:hover { transform: scale(1.15); border-color: #fff; }
-
-        .panel-center { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
-        .comparison-stage { display: flex; gap: 12px; height: 140px; flex-shrink: 0; }
-        .swatch-box {
-            flex: 1; border-radius: var(--radius); border: 1px solid var(--panel-border);
-            position: relative; display: flex; flex-direction: column; justify-content: space-between;
-            padding: 12px; transition: background-color 0.3s;
-        }
-        .swatch-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: #fff; text-shadow: 0 1px 3px #000; font-weight: 600; opacity: 0.8; }
-        .swatch-data { display: flex; flex-direction: column; gap: 2px; }
-        .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; font-weight: bold; color: #fff; text-shadow: 0 1px 4px #000; }
-        .swatch-rgb { font-family: var(--font-mono); font-size: 0.7rem; color: #fff; text-shadow: 0 1px 3px #000; opacity: 0.9; }
-
-        .mix-summary {
-            display: flex; justify-content: space-between; align-items: center;
-            background: var(--panel-bg); border: 1px solid var(--panel-border);
-            padding: 10px 16px; border-radius: var(--radius); flex-shrink: 0;
-            font-family: var(--font-mono); font-size: 0.8rem; gap: 12px; flex-wrap: wrap;
-        }
-        .mix-summary-item { display: flex; flex-direction: column; }
-        .mix-summary-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-        .mix-summary-value { color: var(--text-main); font-weight: bold; font-size: 0.9rem; }
-        .mix-summary-value.accent { color: var(--accent); }
-        .mix-summary-value.success { color: var(--success); }
-        .mix-summary-divider { width: 1px; height: 24px; background: var(--panel-border); }
-
-        .visualizer-panel {
-            flex: 1; display: flex; flex-direction: column; gap: 8px; background: #050505;
-            border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 12px; min-height: 340px;
-        }
-        .viz-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--panel-border); padding-bottom: 6px; gap: 8px; flex-wrap: wrap; }
-        .viz-title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-family: var(--font-mono); }
-        .viz-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-        .viz-btn {
-            background: #111; border: 1px solid var(--panel-border); color: var(--text-main);
-            padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer;
-            transition: all 0.2s; font-family: var(--font-sans); display: inline-flex; align-items: center; gap: 4px;
-        }
-        .viz-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-        .viz-btn:active:not(:disabled) { transform: scale(0.95); }
-        .viz-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-        .viz-btn.primary { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
-        .viz-btn.primary:hover:not(:disabled) { background: var(--accent); color: #000; }
-        .viz-btn.zoom-btn { min-width: 28px; justify-content: center; padding: 4px 6px; font-family: var(--font-mono); font-weight: bold; }
-        .viz-btn.active-mode { background: var(--accent); color: #000; border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
-        .viz-btn.save-btn {
-            background: var(--success); color: #000; border-color: var(--success); font-weight: bold;
-        }
-        .viz-btn.save-btn:hover:not(:disabled) { background: #fff; border-color: #fff; }
-
-        .viz-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1px solid var(--panel-border); }
-        .mode-toggle { display: flex; background: #000; border: 1px solid var(--panel-border); border-radius: 4px; overflow: hidden; }
-        .mode-btn {
-            background: transparent; border: none; color: var(--text-muted); padding: 5px 10px;
-            font-size: 0.7rem; cursor: pointer; font-family: var(--font-sans); transition: all 0.2s;
-            display: flex; align-items: center; gap: 4px;
-        }
-        .mode-btn.active { background: var(--accent); color: #000; font-weight: bold; }
-        .mode-btn:not(.active):hover { color: var(--text-main); }
-        .zoom-controls { display: flex; align-items: center; gap: 4px; background: #000; border: 1px solid var(--panel-border); border-radius: 4px; padding: 2px; }
-        .zoom-level { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); min-width: 48px; text-align: center; font-weight: bold; }
-
-        .viz-sliders { display: flex; gap: 12px; align-items: center; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); flex-wrap: wrap; }
-        .viz-sliders label { display: flex; align-items: center; gap: 6px; }
-        .viz-sliders input[type="range"] { -webkit-appearance: none; width: 80px; height: 4px; background: #333; border-radius: 2px; outline: none; }
-        .viz-sliders input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; cursor: pointer; }
-
-        .viz-options { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); }
-        .viz-options label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
-
-        .viz-canvas-container {
-            flex: 1; position: relative; background: #000; border-radius: var(--radius-sm);
-            overflow: hidden; display: flex; align-items: center; justify-content: center;
-            min-height: 240px; touch-action: none;
-        }
-        .viz-canvas-container .drop-zone { position: absolute; inset: 0; border: none; background: transparent; display: flex; flex-direction: column; gap: 8px; }
-        .viz-canvas-container .drop-zone:hover { background: rgba(0, 229, 255, 0.05); }
-        #sceneViewport { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: crosshair; }
-        #sceneViewport.pan-mode { cursor: grab; }
-        #sceneViewport.pan-mode.dragging { cursor: grabbing; }
-        #sceneViewport.paint-mode { cursor: crosshair; }
-        #sceneTransform { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; display: flex; align-items: center; justify-content: center; }
-        #sceneTransform canvas { display: block; image-rendering: auto; pointer-events: none; }
-
-        #precisionCrosshair {
-            position: absolute; width: 10px; height: 10px; border: 1px solid var(--accent);
-            border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%);
-            display: none; z-index: 50; box-shadow: 0 0 4px rgba(0,0,0,0.8);
-        }
-        #precisionCrosshair::before, #precisionCrosshair::after { content: ''; position: absolute; background: var(--accent); }
-        #precisionCrosshair::before { left: 50%; top: -4px; width: 1px; height: 4px; transform: translateX(-50%); }
-        #precisionCrosshair::after { left: 50%; bottom: -4px; width: 1px; height: 4px; transform: translateX(-50%); }
-
-        .panel-right { display: flex; flex-direction: column; gap: 16px; padding: 20px 22px; }
-        .right-action-bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .btn-copy {
-            background: transparent; color: var(--accent); border: 1px solid var(--accent);
-            padding: 6px 14px; border-radius: var(--radius-sm); font-family: var(--font-mono);
-            font-weight: bold; font-size: 0.7rem; cursor: pointer; transition: all 0.2s;
-            display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase;
-            letter-spacing: 0.5px; white-space: nowrap;
-        }
-        .btn-copy:hover { background: var(--accent-glow); }
-        .btn-copy.copied { color: var(--success); border-color: var(--success); background: rgba(0,255,136,0.1); }
-        .btn-save-recipe {
-            background: transparent; color: var(--success); border: 1px solid var(--success);
-            padding: 6px 14px; border-radius: var(--radius-sm); font-family: var(--font-mono);
-            font-weight: bold; font-size: 0.7rem; cursor: pointer; transition: all 0.2s;
-            display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase;
-            letter-spacing: 0.5px; white-space: nowrap;
-        }
-        .btn-save-recipe:hover { background: rgba(0,255,136,0.1); }
-
-        .batch-control { background: #050505; border: 1px solid var(--panel-border); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-        .batch-control label { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.5px; }
-        .batch-control input { background: #000; border: 1px solid var(--panel-border); color: var(--accent); padding: 10px 12px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 1.1rem; font-weight: bold; outline: none; width: 100%; }
-        .batch-control input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
-
-        .base-control { display: flex; flex-direction: column; gap: 6px; }
-        .base-control label { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.5px; }
-        .base-control select { background: #000; border: 1px solid var(--panel-border); color: var(--text-main); padding: 10px 12px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.85rem; outline: none; width: 100%; }
-        .base-control select:focus { border-color: var(--accent); }
-
-        .advanced-toggle { background: #050505; border: 1px solid var(--panel-border); border-radius: var(--radius-sm); overflow: hidden; }
-        .advanced-toggle summary { padding: 10px 14px; cursor: pointer; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.5px; list-style: none; display: flex; justify-content: space-between; align-items: center; user-select: none; transition: color 0.2s; }
-        .advanced-toggle summary::-webkit-details-marker { display: none; }
-        .advanced-toggle summary::after { content: '▸'; font-size: 0.9rem; color: var(--accent); transition: transform 0.2s; }
-        .advanced-toggle[open] summary::after { transform: rotate(90deg); }
-        .advanced-toggle summary:hover { color: var(--text-main); }
-        .advanced-content { padding: 4px 14px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px solid var(--panel-border); }
-        .advanced-content .control-item { display: flex; flex-direction: column; gap: 4px; }
-        .advanced-content .control-item label { font-size: 0.65rem; color: var(--text-muted); font-family: var(--font-mono); }
-        .advanced-content .control-item input { background: #000; border: 1px solid var(--panel-border); color: var(--text-main); padding: 8px 10px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.8rem; outline: none; width: 100%; }
-        .advanced-content .control-item input:focus { border-color: var(--accent); }
-
-        .ratio-section { display: flex; flex-direction: column; gap: 6px; }
-        .ratio-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.5px; gap: 8px; }
-        .ratio-header span:last-child { color: var(--accent); font-weight: bold; }
-        .ratio-bar-container { width: 100%; height: 22px; border-radius: var(--radius-sm); overflow: hidden; display: flex; border: 1px solid var(--panel-border); }
-        .ratio-segment { height: 100%; transition: width 0.3s; position: relative; }
-        .ratio-segment:hover::after { content: attr(data-label); position: absolute; top: -26px; left: 50%; transform: translateX(-50%); background: #000; color: #fff; font-size: 0.7rem; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--panel-border); white-space: nowrap; z-index: 10; }
-
-        .recipe-section { display: flex; flex-direction: column; gap: 8px; }
-        .recipe-heading { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--panel-border); gap: 8px; }
-        .recipe-heading span:last-child { color: var(--accent); }
-        .recipe-list { display: flex; flex-direction: column; gap: 6px; }
-        .recipe-row { display: flex; align-items: center; justify-content: space-between; background: #050505; border: 1px solid var(--panel-border); border-radius: var(--radius-sm); padding: 12px 14px; gap: 12px; transition: border-color 0.2s; }
-        .recipe-row:hover { border-color: #333; }
-        .recipe-row.is-base { background: #080808; }
-        .recipe-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
-        .recipe-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #444; flex-shrink: 0; box-shadow: inset 0 0 4px rgba(0,0,0,0.5); }
-        .recipe-names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-        .recipe-name { font-size: 0.85rem; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .recipe-percent { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); }
-        .recipe-weight { font-family: var(--font-mono); font-size: 1.05rem; font-weight: bold; color: var(--accent); text-align: right; white-space: nowrap; flex-shrink: 0; }
-        .recipe-weight .unit { font-size: 0.7rem; color: var(--text-muted); font-weight: normal; margin-left: 2px; }
-        .recipe-total { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(90deg, rgba(0,255,136,0.08), rgba(0,255,136,0.02)); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: var(--radius-sm); padding: 14px 16px; margin-top: 4px; gap: 12px; }
-        .recipe-total-label { font-size: 0.85rem; font-weight: bold; color: var(--success); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.5px; }
-        .recipe-total-weight { font-family: var(--font-mono); font-size: 1.3rem; font-weight: bold; color: var(--success); text-align: right; white-space: nowrap; }
-        .recipe-total-weight .unit { font-size: 0.8rem; opacity: 0.8; margin-left: 2px; }
-
-        .disclaimer-footer { grid-column: 1 / -1; text-align: center; font-size: 0.7rem; color: var(--text-muted); padding: 10px; border-top: 1px solid var(--panel-border); margin-top: 4px; line-height: 1.4; }
-        .hidden { display: none !important; }
-
-        [dir="rtl"] .panel-title, [dir="rtl"] .mix-summary, [dir="rtl"] .mix-summary-item,
-        [dir="rtl"] .viz-header, [dir="rtl"] .viz-toolbar, [dir="rtl"] .viz-sliders,
-        [dir="rtl"] .viz-options, [dir="rtl"] .batch-control label, [dir="rtl"] .base-control label,
-        [dir="rtl"] .advanced-toggle summary, [dir="rtl"] .ratio-header, [dir="rtl"] .recipe-heading,
-        [dir="rtl"] .recipe-names, [dir="rtl"] .disclaimer-footer { direction: rtl; text-align: right; }
-        [dir="rtl"] .recipe-row { flex-direction: row-reverse; }
-        [dir="rtl"] .recipe-row-left { flex-direction: row-reverse; }
-        [dir="rtl"] .swatch-box { text-align: right; }
-        [dir="rtl"] .mix-summary-item[style*="text-align:right"] { text-align: left !important; }
-
-        .swatch-hex, .swatch-rgb, .recipe-weight, .recipe-total-weight,
-        .mix-summary-value, .zoom-level, .btn-copy, .btn-save-recipe, .lang-btn {
-            direction: ltr !important;
-            unicode-bidi: isolate;
-        }
-    </style>
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      .box {
+        padding: 12px;
+        border-radius: 12px;
+      }
+      h1 {
+        font-size: 17px;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-
-<header>
-    <div class="logo">
-        <div class="logo-dot"></div>
-        PROTINT <span style="color:var(--text-muted); font-weight:400; font-size:0.8rem; margin-left:8px;" data-i18n="header.subtitle">Grammage Calculator</span>
-    </div>
-    <div class="lang-switcher">
-        <button class="lang-btn" id="langBtn" title="Change language">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-            </svg>
-            <span id="currentLangLabel">EN</span>
-        </button>
-        <div class="lang-dropdown" id="langDropdown">
-            <div class="lang-option" data-lang="en">English <span>EN</span></div>
-            <div class="lang-option" data-lang="fr">Français <span>FR</span></div>
-            <div class="lang-option" data-lang="ar">العربية <span>AR</span></div>
-        </div>
-    </div>
-</header>
-
-<div class="app-grid" id="appGrid">
-    <div class="panel panel-left">
-        <div class="panel-title">
-            <span data-i18n="panel1.title">01 / Color Studio</span>
-            <span id="hslDisplay" style="font-size:0.7rem;">HSL: 30, 41, 38</span>
-        </div>
-        <div class="color-inputs">
-            <div class="input-row">
-                <input type="color" id="colorPicker" value="#8a5a3a">
-                <input type="text" id="hexInput" class="input-box" value="#8A5A3A" maxlength="7">
-            </div>
-            <div class="rgb-group">
-                <div><label>R</label><input type="number" id="rInput" class="input-box" min="0" max="255" value="138"></div>
-                <div><label>G</label><input type="number" id="gInput" class="input-box" min="0" max="255" value="90"></div>
-                <div><label>B</label><input type="number" id="bInput" class="input-box" min="0" max="255" value="58"></div>
-            </div>
-        </div>
-        <div class="panel-title" style="margin-top: 8px;" data-i18n="panel1.refImage">Reference Color Image</div>
-        <div class="drop-zone" id="dropZone">
-            <input type="file" id="imageUpload" accept="image/*">
-            <div class="drop-text">
-                <span data-i18n="drop.primary">Drop image or click</span><br>
-                <span style="font-size:0.7rem; opacity:0.6;" data-i18n="drop.secondary">Auto-extracts palettes</span>
-            </div>
-        </div>
-        <div class="canvas-container" id="canvasContainer">
-            <div class="image-preview-header">
-                <span class="image-preview-title" data-i18n="ref.title">Reference</span>
-                <div class="image-actions">
-                    <button class="img-btn" id="changeImageBtn" data-i18n="btn.change">🔄 Change</button>
-                    <button class="img-btn danger" id="removeImageBtn" data-i18n="btn.remove">✕ Remove</button>
-                </div>
-            </div>
-            <div class="canvas-wrapper" id="canvasWrapper">
-                <canvas id="imageCanvas"></canvas>
-                <div id="loupe"></div>
-            </div>
-        </div>
-        <div class="panel-title" style="margin-top: 8px;">
-            <span data-i18n="presets.title">Quick Presets</span>
-            <span id="presetSourceLabel" style="font-size:0.6rem; color:var(--text-muted); text-transform:none; letter-spacing:0;" data-i18n="presets.default">(Default)</span>
-        </div>
-        <div class="presets" id="presets"></div>
+  <div class="box">
+    <div id="disclaimerModal" class="disclaimer-modal" role="alertdialog" aria-labelledby="disclaimerTitle">
+      <div id="disclaimerTitle" class="disclaimer-title">
+        <span>⚠️ تنبيه طبي وإرشادي مهم</span>
+      </div>
+      <div class="disclaimer-text">
+        تُقدّم هذه الأداة نصائح وإرشادات توضيحية لمساعدتك على فهم كيفية تعامل الجسم مع كمية السكر والكربوهيدرات وتأثير الدواء والتوقيت والجرعة بشكل تقريبي. هذه النتائج نماذج استرشادية فقط، <strong>ولا تغني بأي حال عن استشارة الطبيب أو الصيدلي</strong> أو عن القياس الفعلي للسكر والالتزام بالجرعات والمواعيد الطبية المقررة لك.
+      </div>
+      <div class="disclaimer-footer">
+        <span id="disclaimerTimer" class="disclaimer-timer">تختفي تلقائياً خلال 20 ثانية</span>
+        <button type="button" id="okDisclaimerBtn" class="ok-disclaimer-btn">موافق</button>
+      </div>
     </div>
 
-    <div class="panel panel-center">
-        <div class="panel-title">
-            <span data-i18n="panel2.title">02 / Color Match & Visualizer</span>
-            <span style="color:var(--accent);" data-i18n="panel2.live">Live Preview</span>
-        </div>
-        <div class="comparison-stage">
-            <div class="swatch-box" id="swatchTarget">
-                <span class="swatch-label" data-i18n="swatch.target">Target Color</span>
-                <div class="swatch-data">
-                    <span class="swatch-hex" id="targetHexText">#8A5A3A</span>
-                    <span class="swatch-rgb" id="targetRgbText">RGB: 138, 90, 58</span>
-                </div>
-            </div>
-            <div class="swatch-box" id="swatchResult">
-                <span class="swatch-label" data-i18n="swatch.result">Calculated Mix</span>
-                <div class="swatch-data">
-                    <span class="swatch-hex" id="resultHexText">#000000</span>
-                    <span class="swatch-rgb" id="resultRgbText">RGB: 0, 0, 0</span>
-                </div>
-            </div>
-        </div>
-        <div class="mix-summary" id="mixSummary">
-            <div class="mix-summary-item">
-                <span class="mix-summary-label" data-i18n="summary.base">Base Weight</span>
-                <span class="mix-summary-value" id="summaryBaseWeight">-- g</span>
-            </div>
-            <div class="mix-summary-divider"></div>
-            <div class="mix-summary-item">
-                <span class="mix-summary-label" data-i18n="summary.colorants">Colorants Weight</span>
-                <span class="mix-summary-value accent" id="summaryColorantWeight">-- g</span>
-            </div>
-            <div class="mix-summary-divider"></div>
-            <div class="mix-summary-item" style="text-align:right;">
-                <span class="mix-summary-label" data-i18n="summary.batch">Active Batch</span>
-                <span class="mix-summary-value success" id="summaryTotalWeight">-- g</span>
-            </div>
-        </div>
-        <div class="visualizer-panel">
-            <div class="viz-header">
-                <span class="viz-title" data-i18n="viz.title">Scene Mockup Visualizer</span>
-                <div class="viz-controls">
-                    <button class="viz-btn" id="vizChangeBtn" data-i18n="viz.changeScene">🔄 Change Scene</button>
-                    <button class="viz-btn" id="vizClearBtn" data-i18n="viz.clear">✕ Clear</button>
-                    <button class="viz-btn" id="vizUndoBtn" data-i18n="viz.undo" disabled>↶ Undo</button>
-                    <button class="viz-btn" id="vizRedoBtn" data-i18n="viz.redo" disabled>↷ Redo</button>
-                    <button class="viz-btn" id="vizResetBtn" data-i18n="viz.reset">⟲ Reset</button>
-                    <button class="viz-btn primary" id="vizCompareBtn" data-i18n="viz.compare">👁️ Hold to Compare</button>
-                    <button class="viz-btn save-btn" id="vizSaveBtn" data-i18n="viz.save" disabled>💾 Save Image (PNG)</button>
-                </div>
-            </div>
-            <div class="viz-toolbar">
-                <div class="mode-toggle" role="group" aria-label="Mode">
-                    <button class="mode-btn active" id="modePaintBtn" data-i18n="viz.paint" title="Click to paint areas">🎨 Paint</button>
-                    <button class="mode-btn" id="modePanBtn" data-i18n="viz.pan" title="Drag to move image">✋ Pan</button>
-                </div>
-                <div class="zoom-controls">
-                    <button class="viz-btn zoom-btn" id="zoomOutBtn" title="Zoom Out (-)">−</button>
-                    <span class="zoom-level" id="zoomLevel">100%</span>
-                    <button class="viz-btn zoom-btn" id="zoomInBtn" title="Zoom In (+)">+</button>
-                    <button class="viz-btn" id="zoomFitBtn" data-i18n="viz.fit" title="Reset to Fit">Fit</button>
-                </div>
-            </div>
-            <div class="viz-sliders">
-                <label><span data-i18n="viz.opacity">Opacity</span>: <input type="range" id="vizOpacity" min="10" max="100" value="70"> <span id="vizOpacityVal">70%</span></label>
-                <label><span data-i18n="viz.tolerance">Tolerance</span>: <input type="range" id="vizTolerance" min="10" max="150" value="40"> <span id="vizToleranceVal">40</span></label>
-            </div>
-            <div class="viz-options">
-                <label><input type="checkbox" id="fillAllSimilar"> <span data-i18n="viz.fillAll">Fill All Similar (Background)</span></label>
-            </div>
-            <div class="viz-canvas-container" id="vizCanvasContainer">
-                <div class="drop-zone" id="vizDropZone">
-                    <input type="file" id="sceneUpload" accept="image/*">
-                    <div class="drop-text">
-                        <span data-i18n="viz.dropPrimary">Drop scene photo here or click to upload</span><br>
-                        <span style="font-size:0.65rem; opacity:0.6;" data-i18n="viz.dropSecondary">Click regions to paint them • Wheel to zoom</span>
-                    </div>
-                </div>
-                <div id="sceneViewport" class="paint-mode hidden">
-                    <div id="sceneTransform"><canvas id="sceneCanvas"></canvas></div>
-                    <div id="precisionCrosshair"></div>
-                </div>
-                <canvas id="sceneCanvasProcess" class="hidden" style="display:none;"></canvas>
-            </div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:12px; flex-shrink: 0;">
-             <div style="font-size:0.75rem; color:var(--text-muted);">
-                <span id="totalWeightDisplay" style="color:var(--accent); font-weight:bold;">0.00 g</span> <span data-i18n="footer.totalBatch">total batch</span>
-             </div>
-             <button class="btn" id="calcBtn" style="padding: 8px 16px; background: var(--accent); color:#000; border:none; border-radius:6px; font-family:var(--font-mono); font-weight:bold; cursor:pointer;" data-i18n="btn.recalculate">⚙️ Recalculate</button>
-        </div>
+    <div class="header">
+      <div class="header-left">
+        <h1>محلل السكر والوجبات بالذكاء الاصطناعي</h1>
+        <span id="deviceBadge" class="device-badge">📱 هاتف</span>
+      </div>
+      <button type="button" id="gearBtn" class="gear-btn" title="إعدادات الذكاء الاصطناعي">⚙️ الإعدادات</button>
     </div>
 
-    <div class="panel panel-right">
-        <div class="panel-title">
-            <span data-i18n="panel3.title">03 / Formula & Grammage</span>
+    <div id="settingsPanel" class="settings-panel">
+      <div class="row">
+        <div class="col">
+          <label for="presetSelect">إعداد سريع للمزود:</label>
+          <select id="presetSelect">
+            <option value="openai">OpenAI (Chat Completions)</option>
+            <option value="groq">Groq (OpenAI-compatible)</option>
+            <option value="custom">مخصص (Custom URL)</option>
+          </select>
         </div>
-        <div class="right-action-bar">
-            <button class="btn-copy" id="copyBtn" data-i18n="btn.copy">📋 Copy Formula</button>
-            <button class="btn-save-recipe" id="saveRecipeBtn" data-i18n="btn.saveRecipe">💾 Save Recipe (.txt)</button>
+        <div class="col">
+          <label for="modelInput">اسم النموذج (يدعم الصور):</label>
+          <input type="text" id="modelInput" placeholder="مثال: gpt-4o-mini" />
         </div>
-        <div class="batch-control">
-            <label data-i18n="batch.label">Total Batch Weight (grams)</label>
-            <input type="number" id="totalWeight" value="1000" min="100" step="100">
-        </div>
-        <div class="base-control">
-            <label data-i18n="base.label">Base Paint</label>
-            <select id="baseSelect">
-                <option value="white" data-i18n="base.white">White Base (High Opacity)</option>
-                <option value="pastel" data-i18n="base.pastel">Pastel / Light Base</option>
-                <option value="clear" data-i18n="base.clear">Clear / Deep Base</option>
-            </select>
-        </div>
-        <details class="advanced-toggle">
-            <summary data-i18n="advanced.title">Advanced Density Settings</summary>
-            <div class="advanced-content">
-                <div class="control-item">
-                    <label data-i18n="advanced.baseDensity">Base Density (g/cm³)</label>
-                    <input type="number" id="baseDensity" value="1.35" step="0.01" min="0.5" max="2.5">
-                </div>
-                <div class="control-item">
-                    <label data-i18n="advanced.pigDensity">Pigment Density (g/cm³)</label>
-                    <input type="number" id="pigmentDensity" value="1.80" step="0.01" min="0.5" max="3.0">
-                </div>
-            </div>
-        </details>
-        <div class="ratio-section">
-            <div class="ratio-header">
-                <span data-i18n="ratio.title">Mix Proportion</span>
-                <span id="basePercentText">Base: 100%</span>
-            </div>
-            <div class="ratio-bar-container" id="ratioBar"></div>
-        </div>
-        <div class="recipe-section">
-            <div class="recipe-heading">
-                <span data-i18n="recipe.title">Mixing Recipe</span>
-                <span id="recipeRowCount" data-i18n="recipe.count">0 components</span>
-            </div>
-            <div class="recipe-list" id="recipeList">
-                <div style="text-align:center; color:#666; padding: 20px; font-family:var(--font-mono); font-size:0.8rem;" data-i18n="recipe.awaiting">Awaiting calculation...</div>
-            </div>
-            <div class="recipe-total" id="recipeTotal" style="display:none;">
-                <span class="recipe-total-label" data-i18n="recipe.total">Total Mix Weight</span>
-                <span class="recipe-total-weight" id="totalMixWeight">0.0<span class="unit">g</span></span>
-            </div>
-        </div>
+      </div>
+
+      <label for="endpointInput">رابط Endpoint (ينتهي بـ /chat/completions):</label>
+      <input type="text" id="endpointInput" placeholder="https://api.openai.com/v1/chat/completions" />
+
+      <label for="apiKeyInput">مفتاح API Key (يُحفظ محلياً على الجهاز فقط):</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-..." />
+
+      <div class="row" style="margin-bottom: 0;">
+        <button type="button" id="testConnBtn" class="test-btn">اختبار الاتصال</button>
+        <button type="button" id="closeSettingsBtn" class="save-close-btn">حفظ وإغلاق</button>
+      </div>
     </div>
 
-    <div class="disclaimer-footer" id="disclaimerFooter"></div>
-</div>
+    <div class="workspace-grid">
+      <div class="pane-left">
+        <div class="bg-card">
+          <div class="bg-card-title">🩸 المعطيات الشخصية: سكر الدم قبل الأكل، النوع، الدواء، الخزان التراكمي، والعمر:</div>
+          <div class="row" style="margin-bottom: 6px;">
+            <div class="col">
+              <label for="preMealBgInput">قياس السكر قبل الأكل:</label>
+              <input type="number" id="preMealBgInput" step="0.01" min="0.2" max="6" value="1.10" style="margin-bottom:0;" />
+            </div>
+            <div class="col" style="max-width: 110px;">
+              <label for="bgUnitSelect">الوحدة:</label>
+              <select id="bgUnitSelect" style="margin-bottom:0;">
+                <option value="g_l">g/L</option>
+                <option value="mg_dl">mg/dL</option>
+              </select>
+            </div>
+            <div class="col" style="min-width: 135px;">
+              <label for="diabetesTypeSelect">نوع السكري:</label>
+              <select id="diabetesTypeSelect" style="margin-bottom:0;">
+                <option value="type2">النوع الثاني (Type 2)</option>
+                <option value="type1">النوع الأول (Type 1)</option>
+              </select>
+            </div>
+          </div>
 
-<script>
-    // === I18N DICTIONARY ===
-    const i18n = {
-        en: {
-            'header.subtitle': 'Grammage Calculator',
-            'panel1.title': '01 / Color Studio',
-            'panel1.refImage': 'Reference Color Image',
-            'drop.primary': 'Drop image or click',
-            'drop.secondary': 'Auto-extracts palettes',
-            'ref.title': 'Reference',
-            'btn.change': '🔄 Change',
-            'btn.remove': '✕ Remove',
-            'presets.title': 'Quick Presets',
-            'presets.default': '(Default)',
-            'presets.extracted': '(Extracted from Image)',
-            'panel2.title': '02 / Color Match & Visualizer',
-            'panel2.live': 'Live Preview',
-            'swatch.target': 'Target Color',
-            'swatch.result': 'Calculated Mix',
-            'summary.base': 'Base Weight',
-            'summary.colorants': 'Colorants Weight',
-            'summary.batch': 'Active Batch',
-            'viz.title': 'Scene Mockup Visualizer',
-            'viz.changeScene': '🔄 Change Scene',
-            'viz.clear': '✕ Clear',
-            'viz.undo': '↶ Undo',
-            'viz.redo': '↷ Redo',
-            'viz.reset': '⟲ Reset',
-            'viz.compare': '👁️ Hold to Compare',
-            'viz.save': '💾 Save Image (PNG)',
-            'viz.paint': '🎨 Paint',
-            'viz.pan': '✋ Pan',
-            'viz.fit': 'Fit',
-            'viz.opacity': 'Opacity',
-            'viz.tolerance': 'Tolerance',
-            'viz.fillAll': 'Fill All Similar (Background)',
-            'viz.dropPrimary': 'Drop scene photo here or click to upload',
-            'viz.dropSecondary': 'Click regions to paint them • Wheel to zoom',
-            'footer.totalBatch': 'total batch',
-            'btn.recalculate': '⚙️ Recalculate',
-            'panel3.title': '03 / Formula & Grammage',
-            'btn.copy': '📋 Copy Formula',
-            'btn.saveRecipe': '💾 Save Recipe (.txt)',
-            'batch.label': 'Total Batch Weight (grams)',
-            'base.label': 'Base Paint',
-            'base.white': 'White Base (High Opacity)',
-            'base.pastel': 'Pastel / Light Base',
-            'base.clear': 'Clear / Deep Base',
-            'advanced.title': 'Advanced Density Settings',
-            'advanced.baseDensity': 'Base Density (g/cm³)',
-            'advanced.pigDensity': 'Pigment Density (g/cm³)',
-            'ratio.title': 'Mix Proportion',
-            'basePercent': 'Base: {v}%',
-            'recipe.title': 'Mixing Recipe',
-            'recipe.count': '{n} components',
-            'recipe.countOne': '{n} component',
-            'recipe.total': 'Total Mix Weight',
-            'recipe.awaiting': 'Awaiting calculation...',
-            'footer.disclaimer': '<strong>Technical Estimation Note:</strong> Real-world paint tinting depends on paint chemistry, actual pigment densities, and manufacturer systems. Calculated grammage is a starting guide; always verify by eye and test small batches before production.',
-            'comp.baseWhite': 'White Base Paint',
-            'comp.basePastel': 'Pastel Base Paint',
-            'comp.baseClear': 'Clear / Deep Base Paint',
-            'comp.white': 'White Tint',
-            'comp.black': 'Black Tint',
-            'comp.red': 'Red Tint',
-            'comp.yellow': 'Yellow Tint',
-            'comp.blue': 'Blue Tint',
-            'copied': '✅ Copied!',
-            'toast.savedImage': '✅ Image saved!',
-            'toast.savedRecipe': '✅ Recipe saved!',
-            'toast.noImage': '⚠️ No image loaded',
-            'recipeHeader': 'PROTINT - PAINT RECIPE',
-            'recipeTarget': 'Target Color',
-            'recipeBatch': 'Total Batch',
-            'recipeBase': 'Base',
-            'recipeIngredients': 'Ingredients',
-            'recipeTotal': 'Total Mix Weight',
-            'recipeGenerated': 'Generated',
-            'recipeDisclaimer': 'Disclaimer: Real-world paint tinting depends on paint chemistry, pigment densities, and manufacturer systems. This is an estimation guide only.',
-            'g': 'g'
-        },
-        fr: {
-            'header.subtitle': 'Calculateur de Grammage',
-            'panel1.title': '01 / Studio Couleur',
-            'panel1.refImage': 'Image de Référence',
-            'drop.primary': 'Déposez une image ou cliquez',
-            'drop.secondary': 'Extraction auto des palettes',
-            'ref.title': 'Référence',
-            'btn.change': '🔄 Changer',
-            'btn.remove': '✕ Retirer',
-            'presets.title': 'Palettes Rapides',
-            'presets.default': '(Défaut)',
-            'presets.extracted': '(Extraites de l\'image)',
-            'panel2.title': '02 / Correspondance & Visualiseur',
-            'panel2.live': 'Aperçu en Direct',
-            'swatch.target': 'Couleur Cible',
-            'swatch.result': 'Mélange Calculé',
-            'summary.base': 'Poids de Base',
-            'summary.colorants': 'Poids des Colorants',
-            'summary.batch': 'Lot Actif',
-            'viz.title': 'Visualiseur de Scène',
-            'viz.changeScene': '🔄 Changer la Scène',
-            'viz.clear': '✕ Effacer',
-            'viz.undo': '↶ Annuler',
-            'viz.redo': '↷ Rétablir',
-            'viz.reset': '⟲ Réinitialiser',
-            'viz.compare': '👁️ Maintenir pour Comparer',
-            'viz.save': '💾 Enregistrer Image (PNG)',
-            'viz.paint': '🎨 Peindre',
-            'viz.pan': '✋ Déplacer',
-            'viz.fit': 'Ajuster',
-            'viz.opacity': 'Opacité',
-            'viz.tolerance': 'Tolérance',
-            'viz.fillAll': 'Remplir Tout (Arrière-plan)',
-            'viz.dropPrimary': 'Déposez une photo de scène ou cliquez',
-            'viz.dropSecondary': 'Cliquez sur les zones pour peindre • Molette pour zoomer',
-            'footer.totalBatch': 'lot total',
-            'btn.recalculate': '⚙️ Recalculer',
-            'panel3.title': '03 / Formule & Grammage',
-            'btn.copy': '📋 Copier la Formule',
-            'btn.saveRecipe': '💾 Enregistrer Recette (.txt)',
-            'batch.label': 'Poids Total du Lot (grammes)',
-            'base.label': 'Peinture de Base',
-            'base.white': 'Base Blanche (Haute Opacité)',
-            'base.pastel': 'Base Pastel / Légère',
-            'base.clear': 'Base Transparente / Profonde',
-            'advanced.title': 'Paramètres de Densité Avancés',
-            'advanced.baseDensity': 'Densité de Base (g/cm³)',
-            'advanced.pigDensity': 'Densité des Pigments (g/cm³)',
-            'ratio.title': 'Proportion du Mélange',
-            'basePercent': 'Base : {v}%',
-            'recipe.title': 'Recette de Mélange',
-            'recipe.count': '{n} composants',
-            'recipe.countOne': '{n} composant',
-            'recipe.total': 'Poids Total du Mélange',
-            'recipe.awaiting': 'En attente de calcul...',
-            'footer.disclaimer': '<strong>Note d\'Estimation Technique :</strong> La teinture réelle dépend de la chimie de la peinture, des densités réelles des pigments et des systèmes des fabricants. Le grammage calculé est un guide de départ ; vérifiez toujours à l\'œil et testez de petits lots avant production.',
-            'comp.baseWhite': 'Peinture Base Blanche',
-            'comp.basePastel': 'Peinture Base Pastel',
-            'comp.baseClear': 'Peinture Base Transparente',
-            'comp.white': 'Teinte Blanche',
-            'comp.black': 'Teinte Noire',
-            'comp.red': 'Teinte Rouge',
-            'comp.yellow': 'Teinte Jaune',
-            'comp.blue': 'Teinte Bleue',
-            'copied': '✅ Copié !',
-            'toast.savedImage': '✅ Image enregistrée !',
-            'toast.savedRecipe': '✅ Recette enregistrée !',
-            'toast.noImage': '⚠️ Aucune image chargée',
-            'recipeHeader': 'PROTINT - RECETTE DE PEINTURE',
-            'recipeTarget': 'Couleur Cible',
-            'recipeBatch': 'Lot Total',
-            'recipeBase': 'Base',
-            'recipeIngredients': 'Ingrédients',
-            'recipeTotal': 'Poids Total du Mélange',
-            'recipeGenerated': 'Généré le',
-            'recipeDisclaimer': 'Avis : La teinture réelle dépend de la chimie, des densités et des systèmes des fabricants. Ceci est un guide d\'estimation uniquement.',
-            'g': 'g'
-        },
-        ar: {
-            'header.subtitle': 'حاسبة الجرامات',
-            'panel1.title': '01 / استوديو الألوان',
-            'panel1.refImage': 'صورة مرجعية للون',
-            'drop.primary': 'أسقط صورة أو انقر',
-            'drop.secondary': 'استخراج تلقائي للألوان',
-            'ref.title': 'مرجع',
-            'btn.change': '🔄 تغيير',
-            'btn.remove': '✕ إزالة',
-            'presets.title': 'ألوان سريعة',
-            'presets.default': '(افتراضي)',
-            'presets.extracted': '(مستخرجة من الصورة)',
-            'panel2.title': '02 / مطابقة الألوان والمعاينة',
-            'panel2.live': 'معاينة مباشرة',
-            'swatch.target': 'اللون الهدف',
-            'swatch.result': 'المزيج المحسوب',
-            'summary.base': 'وزن القاعدة',
-            'summary.colorants': 'وزن الأصباغ',
-            'summary.batch': 'الدفعة النشطة',
-            'viz.title': 'محاكي المشهد',
-            'viz.changeScene': '🔄 تغيير المشهد',
-            'viz.clear': '✕ مسح',
-            'viz.undo': '↶ تراجع',
-            'viz.redo': '↷ إعادة',
-            'viz.reset': '⟲ إعادة تعيين',
-            'viz.compare': '👁️ اضغط للمقارنة',
-            'viz.save': '💾 حفظ الصورة (PNG)',
-            'viz.paint': '🎨 تلوين',
-            'viz.pan': '✋ تحريك',
-            'viz.fit': 'ملاءمة',
-            'viz.opacity': 'الشفافية',
-            'viz.tolerance': 'التسامح',
-            'viz.fillAll': 'تعبئة الكل (الخلفية)',
-            'viz.dropPrimary': 'أسقط صورة المشهد أو انقر للتحميل',
-            'viz.dropSecondary': 'انقر على المناطق لتلوينها • عجلة للتكبير',
-            'footer.totalBatch': 'الدفعة الكلية',
-            'btn.recalculate': '⚙️ إعادة الحساب',
-            'panel3.title': '03 / الصيغة والجرامات',
-            'btn.copy': '📋 نسخ الصيغة',
-            'btn.saveRecipe': '💾 حفظ الوصفة (.txt)',
-            'batch.label': 'الوزن الإجمالي للدفعة (جرام)',
-            'base.label': 'طلاء الأساس',
-            'base.white': 'قاعدة بيضاء (عتمة عالية)',
-            'base.pastel': 'قاعدة باستيل / فاتحة',
-            'base.clear': 'قاعدة شفافة / عميقة',
-            'advanced.title': 'إعدادات الكثافة المتقدمة',
-            'advanced.baseDensity': 'كثافة القاعدة (g/cm³)',
-            'advanced.pigDensity': 'كثافة الأصباغ (g/cm³)',
-            'ratio.title': 'نسبة المزيج',
-            'basePercent': 'القاعدة: {v}%',
-            'recipe.title': 'وصفة المزيج',
-            'recipe.count': '{n} مكونات',
-            'recipe.countOne': '{n} مكون',
-            'recipe.total': 'الوزن الإجمالي للمزيج',
-            'recipe.awaiting': 'في انتظار الحساب...',
-            'footer.disclaimer': '<strong>ملاحظة تقنية:</strong> يعتمد تلوين الطلاء الحقيقي على كيمياء الطلاء وكثافات الأصباغ الفعلية وأنظمة المصنعين. الجرامات المحسوبة هي دليل بداية؛ تحقق دائمًا بالعين وجرّب دفعات صغيرة قبل الإنتاج.',
-            'comp.baseWhite': 'طلاء القاعدة البيضاء',
-            'comp.basePastel': 'طلاء القاعدة الباستيل',
-            'comp.baseClear': 'طلاء القاعدة الشفافة',
-            'comp.white': 'صبغة بيضاء',
-            'comp.black': 'صبغة سوداء',
-            'comp.red': 'صبغة حمراء',
-            'comp.yellow': 'صبغة صفراء',
-            'comp.blue': 'صبغة زرقاء',
-            'copied': '✅ تم النسخ!',
-            'toast.savedImage': '✅ تم حفظ الصورة!',
-            'toast.savedRecipe': '✅ تم حفظ الوصفة!',
-            'toast.noImage': '⚠️ لا توجد صورة محملة',
-            'recipeHeader': 'PROTINT - وصفة الطلاء',
-            'recipeTarget': 'اللون الهدف',
-            'recipeBatch': 'الدفعة الكلية',
-            'recipeBase': 'القاعدة',
-            'recipeIngredients': 'المكونات',
-            'recipeTotal': 'الوزن الإجمالي للمزيج',
-            'recipeGenerated': 'تم الإنشاء في',
-            'recipeDisclaimer': 'تنبيه: يعتمد تلوين الطلاء الحقيقي على الكيمياء والكثافات وأنظمة المصنعين. هذا دليل تقديري فقط.',
-            'g': 'g'
-        }
+          <div class="row" style="margin-bottom: 6px;">
+            <div class="col" style="min-width: 185px;">
+              <label for="medSelect">💊 اختيار الدواء (لعزل سلوكه في المنحنى):</label>
+              <select id="medSelect" style="margin-bottom:0;"></select>
+            </div>
+            <div class="col" style="max-width: 110px;">
+              <label for="hba1cInput">الخزان (%):</label>
+              <input type="number" id="hba1cInput" step="0.1" min="4.0" max="16.0" value="6.5" style="margin-bottom:0;" />
+            </div>
+            <div class="col" style="max-width: 95px;">
+              <label for="ageInput">العمر:</label>
+              <input type="number" id="ageInput" step="1" min="5" max="110" value="40" style="margin-bottom:0;" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-bottom: 0;">
+            <div class="col" style="min-width: 155px;">
+              <label for="medTimingRelation">⏱️ توقيت أخذ الدواء بالنسبة للوجبة:</label>
+              <select id="medTimingRelation" style="margin-bottom:0;">
+                <option value="with">مع الوجبة (0 دقيقة)</option>
+                <option value="before">قبل الوجبة</option>
+                <option value="after">بعد الوجبة</option>
+              </select>
+            </div>
+            <div class="col" style="max-width: 120px;">
+              <label for="medTimingMins">عدد الدقائق:</label>
+              <input type="number" id="medTimingMins" min="0" max="180" step="5" value="0" style="margin-bottom:0;" />
+            </div>
+            <div class="col" style="max-width: 145px;">
+              <label for="medDoseFactor">كمية / جرعة الدواء (%):</label>
+              <input type="number" id="medDoseFactor" min="0" max="300" step="10" value="100" style="margin-bottom:0;" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" id="camBtn">فتح الكاميرا</button>
+          <button type="button" id="pickBtn" style="background:#475569;">اختيار / تصوير صورة</button>
+          <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none;" />
+        </div>
+
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas"></canvas>
+        <img id="preview" alt="معاينة الصورة" />
+
+        <button type="button" id="analyzeBtn" class="analyze" disabled>تحليل الصورة بالذكاء الاصطناعي</button>
+        <div id="status" class="status"></div>
+
+        <div class="list-header">
+          <h2>المكونات المستخرجة (يمكنك تعديل الكمية أو القيم يدوياً):</h2>
+          <button type="button" id="toggleAddIngBtn" class="add-ing-btn">+ إضافة مكون</button>
+        </div>
+
+        <div id="addIngForm" class="add-ing-form">
+          <label for="presetSearchInput">بحث سريع في القائمة الشاملة للأطعمة:</label>
+          <input type="text" id="presetSearchInput" placeholder="اكتب للبحث: خبز، طاجين، تمر، عدس، سردين، حليب..." style="margin-bottom: 6px;" />
+
+          <div class="row" style="margin-bottom: 8px; align-items: flex-end;">
+            <div class="col">
+              <select id="presetFoodSelect" style="margin-bottom: 0;">
+                <option value="">-- اختر مكوناً من القائمة (أو أدخل مكوناً جديداً بالأسفل) --</option>
+              </select>
+            </div>
+            <button type="button" id="usePresetFoodBtn" style="background:#2563eb; flex:0 0 auto;">تعبئة القيم</button>
+          </div>
+
+          <div class="row" style="margin-bottom: 6px;">
+            <div class="col" style="max-width: 85px;">
+              <label for="newIcon">رمز:</label>
+              <input type="text" id="newIcon" value="🍽️" style="margin-bottom:0; text-align:center;" />
+            </div>
+            <div class="col">
+              <label for="newName">اسم المكون:</label>
+              <input type="text" id="newName" placeholder="اسم المكون" style="margin-bottom:0;" />
+            </div>
+            <div class="col" style="max-width: 120px;">
+              <label for="newGrams">الكمية (g):</label>
+              <input type="number" id="newGrams" value="100" min="0" step="10" style="margin-bottom:0;" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="newCarbs">كربوهيدرات/100g:</label>
+              <input type="number" id="newCarbs" value="0" min="0" step="0.5" style="margin-bottom:0;" />
+            </div>
+            <div>
+              <label for="newFiber">ألياف/100g:</label>
+              <input type="number" id="newFiber" value="0" min="0" step="0.5" style="margin-bottom:0;" />
+            </div>
+            <div>
+              <label for="newSugar">سكر/100g:</label>
+              <input type="number" id="newSugar" value="0" min="0" step="0.5" style="margin-bottom:0;" />
+            </div>
+          </div>
+          <div class="row" style="margin-top: 8px; margin-bottom: 0; align-items: flex-end;">
+            <div class="col">
+              <label for="newGi">المؤشر الجلايسيمي (GI 0-100):</label>
+              <input type="number" id="newGi" value="0" min="0" max="100" step="1" style="margin-bottom:0;" />
+            </div>
+            <button type="button" id="confirmAddIngBtn" style="background:#059669; flex:0 0 auto;">إضافة للقائمة</button>
+          </div>
+        </div>
+
+        <div id="itemsBox"></div>
+
+        <div id="summaryBox" class="result ok">
+          النتيجة: الحمل الجلايسيمي (GL): 0.0 | السكر: 0.0g | الكربوهيدرات الصافية: 0.0g
+          <div>التقييم: صوّر قائمة الطعام أو الطبق واضغط على "تحليل الصورة بالذكاء الاصطناعي"</div>
+        </div>
+      </div>
+
+      <div class="pane-right">
+        <div class="curve-box">
+          <div class="curve-header">
+            <h3>📈 المنحنى التقديري لسكر الدم (حتى العودة إلى المستوى الطبيعي)</h3>
+            <span id="curveBadge" style="font-size:12px; color:#7dd3fc;">مدة ديناميكية</span>
+          </div>
+
+          <div id="doseAlertBox" class="dose-alert"></div>
+          <div id="medBehaviorBox" class="med-note"></div>
+
+          <div class="target-row">
+            <label for="targetBgInput" style="margin-bottom:0;">العتبة القصوى:</label>
+            <input type="number" id="targetBgInput" class="target-inp" step="0.05" min="0.5" max="5" value="1.80" />
+            <span id="targetUnitLabel" style="font-size:12px; color:#fbbf24;">g/L</span>
+            <button type="button" id="fitTargetBtn" class="cap-btn">🎯 حساب الكمية دون تجاوز العتبة</button>
+          </div>
+
+          <div class="legend">
+            <span><i class="dot-nodrug"></i> مريض دون دواء</span>
+            <span><i class="dot-drug"></i> مريض بالدواء المحدد</span>
+            <span><i class="dot-normal"></i> شخص طبيعي (≤ 1.00 g/L)</span>
+            <span><i class="dot-target"></i> الخط المرجعي</span>
+          </div>
+
+          <div id="curveStats" class="curve-stats"></div>
+          <div id="pointInspector" class="point-inspector">انقر أو المس أي نقطة على المنحنى لعرض القراءة، تقدير الأنسولين، والفرق في تلك اللحظة.</div>
+          <canvas id="curveCanvas"></canvas>
+        </div>
+
+        <div id="aiAdvice" class="note"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CFG_KEY = "multi_ai_nutri_cfg_v1";
+    const BG_KEY = "multi_ai_nutri_bg_v1";
+    const PRESETS = {
+      openai: {
+        endpoint: "https://api.openai.com/v1/chat/completions",
+        model: "gpt-4o-mini"
+      },
+      groq: {
+        endpoint: "https://api.groq.com/openai/v1/chat/completions",
+        model: "meta-llama/llama-4-scout-17b-16e-instruct"
+      },
+      custom: {
+        endpoint: "",
+        model: ""
+      }
     };
 
-    let currentLang = 'en';
-
-    function t(key, replacements = {}) {
-        let str = (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key] || key;
-        for (const k in replacements) {
-            str = str.replace(`{${k}}`, replacements[k]);
-        }
-        return str;
-    }
-
-    // === DOM ELEMENTS ===
-    const colorPicker = document.getElementById('colorPicker');
-    const hexInput = document.getElementById('hexInput');
-    const rInput = document.getElementById('rInput');
-    const gInput = document.getElementById('gInput');
-    const bInput = document.getElementById('bInput');
-    const hslDisplay = document.getElementById('hslDisplay');
-    
-    const imageUpload = document.getElementById('imageUpload');
-    const dropZone = document.getElementById('dropZone');
-    const canvasContainer = document.getElementById('canvasContainer');
-    const imageCanvas = document.getElementById('imageCanvas');
-    const canvasWrapper = document.getElementById('canvasWrapper');
-    const ctx = imageCanvas.getContext('2d', { willReadFrequently: true });
-    const loupe = document.getElementById('loupe');
-    const changeImageBtn = document.getElementById('changeImageBtn');
-    const removeImageBtn = document.getElementById('removeImageBtn');
-    const presetsContainer = document.getElementById('presets');
-    const presetSourceLabel = document.getElementById('presetSourceLabel');
-
-    const sceneUpload = document.getElementById('sceneUpload');
-    const vizDropZone = document.getElementById('vizDropZone');
-    const sceneCanvas = document.getElementById('sceneCanvas');
-    const sceneCanvasProcess = document.getElementById('sceneCanvasProcess');
-    const sceneViewport = document.getElementById('sceneViewport');
-    const sceneTransform = document.getElementById('sceneTransform');
-    const sCtx = sceneCanvas.getContext('2d', { willReadFrequently: true });
-    const pCtx = sceneCanvasProcess.getContext('2d', { willReadFrequently: true });
-    const precisionCrosshair = document.getElementById('precisionCrosshair');
-    const fillAllSimilarCheckbox = document.getElementById('fillAllSimilar');
-    
-    const vizChangeBtn = document.getElementById('vizChangeBtn');
-    const vizClearBtn = document.getElementById('vizClearBtn');
-    const vizUndoBtn = document.getElementById('vizUndoBtn');
-    const vizRedoBtn = document.getElementById('vizRedoBtn');
-    const vizResetBtn = document.getElementById('vizResetBtn');
-    const vizCompareBtn = document.getElementById('vizCompareBtn');
-    const vizSaveBtn = document.getElementById('vizSaveBtn');
-    const saveRecipeBtn = document.getElementById('saveRecipeBtn');
-    
-    const vizOpacity = document.getElementById('vizOpacity');
-    const vizOpacityVal = document.getElementById('vizOpacityVal');
-    const vizTolerance = document.getElementById('vizTolerance');
-    const vizToleranceVal = document.getElementById('vizToleranceVal');
-
-    const modePaintBtn = document.getElementById('modePaintBtn');
-    const modePanBtn = document.getElementById('modePanBtn');
-    const zoomInBtn = document.getElementById('zoomInBtn');
-    const zoomOutBtn = document.getElementById('zoomOutBtn');
-    const zoomFitBtn = document.getElementById('zoomFitBtn');
-    const zoomLevel = document.getElementById('zoomLevel');
-
-    const totalWeightInput = document.getElementById('totalWeight');
-    const baseSelect = document.getElementById('baseSelect');
-    const calcBtn = document.getElementById('calcBtn');
-    const copyBtn = document.getElementById('copyBtn');
-
-    const swatchTarget = document.getElementById('swatchTarget');
-    const swatchResult = document.getElementById('swatchResult');
-    const targetHexText = document.getElementById('targetHexText');
-    const targetRgbText = document.getElementById('targetRgbText');
-    const resultHexText = document.getElementById('resultHexText');
-    const resultRgbText = document.getElementById('resultRgbText');
-
-    const summaryBaseWeight = document.getElementById('summaryBaseWeight');
-    const summaryColorantWeight = document.getElementById('summaryColorantWeight');
-    const summaryTotalWeight = document.getElementById('summaryTotalWeight');
-    
-    const recipeList = document.getElementById('recipeList');
-    const recipeTotal = document.getElementById('recipeTotal');
-    const totalMixWeight = document.getElementById('totalMixWeight');
-    const recipeRowCount = document.getElementById('recipeRowCount');
-    const totalWeightDisplay = document.getElementById('totalWeightDisplay');
-    const ratioBar = document.getElementById('ratioBar');
-    const basePercentText = document.getElementById('basePercentText');
-
-    const DEFAULT_PRESETS = [
-        { color: '#8a5a3a', name: 'Burnt Honey' },
-        { color: '#b87ec8', name: 'Lavender' },
-        { color: '#2e5c8a', name: 'Ocean Blue' },
-        { color: '#d4af37', name: 'Gold' },
-        { color: '#e2725b', name: 'Terracotta' },
-        { color: '#556b2f', name: 'Olive' },
-        { color: '#f5f5f5', name: 'Off White' },
-        { color: '#1a1a1a', name: 'Charcoal' }
+    const DIABETES_MEDS = [
+      {
+        id: "none",
+        name: "دون دواء (بدون علاج دوائي / مراقبة فقط)",
+        peakMult: 1.0,
+        tauMult: 1.0,
+        insulinBoost: 0.0,
+        behavior: "بدون دواء: يظهر الارتفاع الكامل للوجبة مع عودة أبطأ للمستوى الطبيعي بحسب الخزان التراكمي، العمر، ونوع السكري."
+      },
+      {
+        id: "metformin",
+        name: "Metformin / Glucophage (ميتفورمين)",
+        peakMult: 0.78,
+        tauMult: 0.86,
+        insulinBoost: 0.15,
+        behavior: "ميتفورمين: يحسّن حساسية الأنسولين ويقلل إنتاج الغلوكوز الكبدي، فتنخفض حدة الذروة ويتحسن مسار الهبوط."
+      },
+      {
+        id: "sulfonylurea",
+        name: "Gliclazide / Diamicron - Sulfonylurées (سلفونيل يوريا)",
+        peakMult: 0.68,
+        tauMult: 0.78,
+        insulinBoost: 0.55,
+        behavior: "سلفونيل يوريا: يحفز البنكرياس على إفراز الأنسولين مباشرة، مما يخفض الذروة ويسرّع الهبوط (مع ضرورة الانتباه لهبوط السكر المتأخر)."
+      },
+      {
+        id: "dpp4",
+        name: "Sitagliptin / Januvia - DPP-4 (مثبطات DPP-4)",
+        peakMult: 0.82,
+        tauMult: 0.90,
+        insulinBoost: 0.25,
+        behavior: "مثبطات DPP-4: تعزز الإنكريتين وتدعم إفراز الأنسولين المرتبط بالوجبة، فينعم ارتفاع سكر الدم بعد الأكل."
+      },
+      {
+        id: "sglt2",
+        name: "Empagliflozin / Jardiance - SGLT2 (مثبطات SGLT2)",
+        peakMult: 0.74,
+        tauMult: 0.82,
+        insulinBoost: 0.05,
+        behavior: "مثبطات SGLT2: تطرح فائض الغلوكوز عبر الكلى دون زيادة الأنسولين، مما يحد من الذروة ويسرّع العودة للقاعدة."
+      },
+      {
+        id: "glp1",
+        name: "Semaglutide / Ozempic - GLP-1 (ناهضات GLP-1)",
+        peakMult: 0.65,
+        tauMult: 0.95,
+        insulinBoost: 0.35,
+        behavior: "ناهضات GLP-1: تبطئ إفراغ المعدة وتدعم استجابة الأنسولين، فتكون الذروة أقل حدة وأكثر استواءً."
+      },
+      {
+        id: "rapid_insulin",
+        name: "Insuline Rapide / Bolus (أنسولين سريع قبل الوجبة)",
+        peakMult: 0.52,
+        tauMult: 0.72,
+        insulinBoost: 0.85,
+        behavior: "أنسولين سريع: يغطي ارتفاع الوجبة مباشرة ويخفض الذروة بوضوح ويسرّع نزول سكر الدم."
+      },
+      {
+        id: "basal_insulin",
+        name: "Insuline Basale / Lente (أنسولين قاعدي بطيء)",
+        peakMult: 0.84,
+        tauMult: 0.85,
+        insulinBoost: 0.45,
+        behavior: "أنسولين قاعدي: يثبت المستوى القاعدي للسكر ويخفف جزءاً من الارتفاع والمدة مع بقاء أثر الوجبة."
+      }
     ];
 
-    // === COLOR UTILITIES ===
-    function rgbToHex(r, g, b) {
-        return "#" + (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1).toUpperCase();
-    }
-    function hexToRgb(hex) {
-        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : null;
-    }
-    function rgbToHsl(r, g, b) {
-        r /= 255; g /= 255; b /= 255;
-        const max = Math.max(r, g, b), min = Math.min(r, g, b);
-        let h, s, l = (max + min) / 2;
-        if (max === min) { h = s = 0; } 
-        else {
-            const d = max - min;
-            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-            switch (max) {
-                case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-                case g: h = (b - r) / d + 2; break;
-                case b: h = (r - g) / d + 4; break;
-            }
-            h /= 6;
-        }
-        return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
-    }
+    const PRESET_FOODS = [
+      { icon: "🥖", name: "خبز أبيض / باكيط", grams: 100, carbs_per_100g: 49, fiber_per_100g: 2.7, sugar_per_100g: 5, gi: 75 },
+      { icon: "🍞", name: "خبز قمح كامل", grams: 100, carbs_per_100g: 41, fiber_per_100g: 7, sugar_per_100g: 4, gi: 50 },
+      { icon: "🌾", name: "خبز شعير", grams: 100, carbs_per_100g: 44, fiber_per_100g: 8.5, sugar_per_100g: 1.5, gi: 45 },
+      { icon: "🍞", name: "خبز نخالة", grams: 100, carbs_per_100g: 42, fiber_per_100g: 7.5, sugar_per_100g: 2, gi: 48 },
+      { icon: "🥞", name: "مسمن / ملوي", grams: 100, carbs_per_100g: 45, fiber_per_100g: 2, sugar_per_100g: 2, gi: 70 },
+      { icon: "🥞", name: "بغرير", grams: 100, carbs_per_100g: 36, fiber_per_100g: 1.5, sugar_per_100g: 2, gi: 72 },
+      { icon: "🫓", name: "حريشة / حرشة", grams: 100, carbs_per_100g: 43, fiber_per_100g: 2.5, sugar_per_100g: 3, gi: 68 },
+      { icon: "🥐", name: "كرواسون", grams: 80, carbs_per_100g: 46, fiber_per_100g: 2.6, sugar_per_100g: 11, gi: 67 },
+      { icon: "🍚", name: "كسكس بالخضار", grams: 250, carbs_per_100g: 26, fiber_per_100g: 3.5, sugar_per_100g: 3, gi: 65 },
+      { icon: "🍚", name: "سفة / سفة مدفونة", grams: 220, carbs_per_100g: 32, fiber_per_100g: 2, sugar_per_100g: 8, gi: 70 },
+      { icon: "🍲", name: "رفيسة (مسمن + مرق + دجاج)", grams: 300, carbs_per_100g: 22, fiber_per_100g: 2.5, sugar_per_100g: 2, gi: 58 },
+      { icon: "🍚", name: "أرز أبيض مطبوخ", grams: 180, carbs_per_100g: 28, fiber_per_100g: 0.4, sugar_per_100g: 0.1, gi: 72 },
+      { icon: "🍚", name: "أرز كامل / بني مطبوخ", grams: 180, carbs_per_100g: 23.5, fiber_per_100g: 1.8, sugar_per_100g: 0.4, gi: 55 },
+      { icon: "🍝", name: "معكرونة / سباغيتي مطبوخة", grams: 200, carbs_per_100g: 31, fiber_per_100g: 1.8, sugar_per_100g: 0.6, gi: 55 },
+      { icon: "🍜", name: "شعرية / فيرميسيل مطبوخة", grams: 180, carbs_per_100g: 29, fiber_per_100g: 1.2, sugar_per_100g: 0.5, gi: 60 },
+      { icon: "🍕", name: "بيتزا", grams: 250, carbs_per_100g: 33, fiber_per_100g: 2.3, sugar_per_100g: 3.6, gi: 60 },
+      { icon: "🍗", name: "طاجين دجاج بالزيتون والحامض مصير", grams: 300, carbs_per_100g: 5, fiber_per_100g: 1.5, sugar_per_100g: 2, gi: 25 },
+      { icon: "🥩", name: "طاجين لحم بالخضار", grams: 300, carbs_per_100g: 6, fiber_per_100g: 2, sugar_per_100g: 3, gi: 30 },
+      { icon: "🍖", name: "طاجين لحم بالبرقوق والمشمش", grams: 300, carbs_per_100g: 18, fiber_per_100g: 2.5, sugar_per_100g: 12, gi: 48 },
+      { icon: "🍳", name: "طاجين كفتة بالطماطم والبيض", grams: 280, carbs_per_100g: 6, fiber_per_100g: 1.5, sugar_per_100g: 3, gi: 25 },
+      { icon: "🐟", name: "طاجين سمك بالخضار", grams: 300, carbs_per_100g: 6, fiber_per_100g: 1.8, sugar_per_100g: 2.5, gi: 25 },
+      { icon: "🥣", name: "حريرة مغربية", grams: 250, carbs_per_100g: 14, fiber_per_100g: 3, sugar_per_100g: 2, gi: 45 },
+      { icon: "🥧", name: "بسطيلة دجاج / سمك", grams: 220, carbs_per_100g: 24, fiber_per_100g: 1.5, sugar_per_100g: 5, gi: 62 },
+      { icon: "🥩", name: "لحم مشوي / أسياخ لحم", grams: 180, carbs_per_100g: 0, fiber_per_100g: 0, sugar_per_100g: 0, gi: 0 },
+      { icon: "🍗", name: "دجاج مشوي / محمر", grams: 200, carbs_per_100g: 0, fiber_per_100g: 0, sugar_per_100g: 0, gi: 0 },
+      { icon: "🍢", name: "كفتة مشوية / مقلية", grams: 180, carbs_per_100g: 2, fiber_per_100g: 0.2, sugar_per_100g: 0.5, gi: 15 },
+      { icon: "🐟", name: "سمك مشوي", grams: 200, carbs_per_100g: 0, fiber_per_100g: 0, sugar_per_100g: 0, gi: 0 },
+      { icon: "🐠", name: "سردين مشوي أو مقلي", grams: 180, carbs_per_100g: 1, fiber_per_100g: 0, sugar_per_100g: 0, gi: 0 },
+      { icon: "🍤", name: "روبيان / فواكه البحر", grams: 180, carbs_per_100g: 1, fiber_per_100g: 0, sugar_per_100g: 0, gi: 0 },
+      { icon: "🥚", name: "بيض مسلوق أو مقلي / عجة", grams: 120, carbs_per_100g: 1.1, fiber_per_100g: 0, sugar_per_100g: 1.1, gi: 0 },
+      { icon: "🫘", name: "عدس مطبوخ", grams: 200, carbs_per_100g: 20, fiber_per_100g: 7.9, sugar_per_100g: 1.8, gi: 32 },
+      { icon: "🧆", name: "حمص مطبوخ", grams: 200, carbs_per_100g: 27, fiber_per_100g: 7.6, sugar_per_100g: 4.8, gi: 28 },
+      { icon: "🫘", name: "فاصوليا بيضاء أو حمراء مطبوخة", grams: 200, carbs_per_100g: 22.5, fiber_per_100g: 6.4, sugar_per_100g: 0.3, gi: 35 },
+      { icon: "🥣", name: "فول مطبوخ / بصارة", grams: 220, carbs_per_100g: 19, fiber_per_100g: 5.4, sugar_per_100g: 1.8, gi: 40 },
+      { icon: "🥔", name: "بطاطس مسلوقة أو في الفرن", grams: 150, carbs_per_100g: 20, fiber_per_100g: 2.2, sugar_per_100g: 0.8, gi: 70 },
+      { icon: "🍟", name: "بطاطس مقلية", grams: 150, carbs_per_100g: 41, fiber_per_100g: 3.8, sugar_per_100g: 0.3, gi: 75 },
+      { icon: "🍠", name: "بطاطا حلوة مطبوخة", grams: 150, carbs_per_100g: 20.7, fiber_per_100g: 3.3, sugar_per_100g: 6.5, gi: 63 },
+      { icon: "🥗", name: "سلطة (طماطم، بصل، خيار)", grams: 150, carbs_per_100g: 4.5, fiber_per_100g: 1.5, sugar_per_100g: 2.8, gi: 15 },
+      { icon: "🍆", name: "زعلوك (باذنجان وطماطم)", grams: 150, carbs_per_100g: 7, fiber_per_100g: 2.8, sugar_per_100g: 3.5, gi: 20 },
+      { icon: "🫑", name: "تكتوكة (فلفل وطماطم)", grams: 150, carbs_per_100g: 6.5, fiber_per_100g: 2.2, sugar_per_100g: 3.5, gi: 20 },
+      { icon: "🥕", name: "جزر مطبوخ", grams: 120, carbs_per_100g: 8.2, fiber_per_100g: 3, sugar_per_100g: 3.4, gi: 47 },
+      { icon: "🥒", name: "كوسا مطبوخة", grams: 150, carbs_per_100g: 3.5, fiber_per_100g: 1.2, sugar_per_100g: 2, gi: 15 },
+      { icon: "🫒", name: "زيتون أخضر أو أسود", grams: 40, carbs_per_100g: 6, fiber_per_100g: 3.2, sugar_per_100g: 0.5, gi: 15 },
+      { icon: "🥛", name: "حليب طبيعي", grams: 200, carbs_per_100g: 4.8, fiber_per_100g: 0, sugar_per_100g: 4.8, gi: 35 },
+      { icon: "🥛", name: "رايب / لبن", grams: 200, carbs_per_100g: 4.5, fiber_per_100g: 0, sugar_per_100g: 4.5, gi: 35 },
+      { icon: "🥣", name: "زبادي طبيعي بدون سكر", grams: 125, carbs_per_100g: 4.7, fiber_per_100g: 0, sugar_per_100g: 4.7, gi: 35 },
+      { icon: "🍨", name: "زبادي محلى / فواكه", grams: 125, carbs_per_100g: 14, fiber_per_100g: 0, sugar_per_100g: 12, gi: 55 },
+      { icon: "🧀", name: "جبن أبيض / مثلثات", grams: 40, carbs_per_100g: 3, fiber_per_100g: 0, sugar_per_100g: 1.5, gi: 20 },
+      { icon: "🫒", name: "زيت الزيتون", grams: 15, carbs_per_100g: 0, fiber_per_100g: 0, sugar_per_100g: 0, gi: 0 },
+      { icon: "🧈", name: "زبدة / سمن", grams: 15, carbs_per_100g: 0.1, fiber_per_100g: 0, sugar_per_100g: 0.1, gi: 0 },
+      { icon: "🥜", name: "أملو (لوز + زيت + عسل)", grams: 40, carbs_per_100g: 28, fiber_per_100g: 8, sugar_per_100g: 16, gi: 42 },
+      { icon: "🌰", name: "لوز / جوز / مكسرات طبيعية", grams: 30, carbs_per_100g: 20, fiber_per_100g: 9, sugar_per_100g: 4, gi: 15 },
+      { icon: "🌴", name: "تمر", grams: 45, carbs_per_100g: 75, fiber_per_100g: 8, sugar_per_100g: 63, gi: 55 },
+      { icon: "🍎", name: "تفاح", grams: 150, carbs_per_100g: 13.8, fiber_per_100g: 2.4, sugar_per_100g: 10.4, gi: 36 },
+      { icon: "🍊", name: "برتقال / ليمون", grams: 150, carbs_per_100g: 11.8, fiber_per_100g: 2.4, sugar_per_100g: 9.4, gi: 43 },
+      { icon: "🍌", name: "موز", grams: 120, carbs_per_100g: 22.8, fiber_per_100g: 2.6, sugar_per_100g: 12.2, gi: 55 },
+      { icon: "🍐", name: "إجاص", grams: 150, carbs_per_100g: 15.2, fiber_per_100g: 3.1, sugar_per_100g: 9.8, gi: 38 },
+      { icon: "🍇", name: "عنب", grams: 130, carbs_per_100g: 18.1, fiber_per_100g: 0.9, sugar_per_100g: 15.5, gi: 53 },
+      { icon: "🍉", name: "بطيخ أحمر", grams: 200, carbs_per_100g: 7.6, fiber_per_100g: 0.4, sugar_per_100g: 6.2, gi: 72 },
+      { icon: "🍓", name: "فراولة", grams: 150, carbs_per_100g: 7.7, fiber_per_100g: 2, sugar_per_100g: 4.9, gi: 40 },
+      { icon: "🍵", name: "شاي بالسكر", grams: 150, carbs_per_100g: 10, fiber_per_100g: 0, sugar_per_100g: 10, gi: 65 },
+      { icon: "☕", name: "شاي أو قهوة بدون سكر", grams: 150, carbs_per_100g: 0, fiber_per_100g: 0, sugar_per_100g: 0, gi: 0 },
+      { icon: "☕", name: "قهوة بالحليب مع سكر", grams: 200, carbs_per_100g: 8, fiber_per_100g: 0, sugar_per_100g: 7, gi: 55 },
+      { icon: "🧃", name: "عصير برتقال طبيعي", grams: 200, carbs_per_100g: 10.4, fiber_per_100g: 0.2, sugar_per_100g: 8.4, gi: 50 },
+      { icon: "🥤", name: "مشروب غازي / عصير معلب", grams: 250, carbs_per_100g: 11, fiber_per_100g: 0, sugar_per_100g: 11, gi: 63 },
+      { icon: "🍯", name: "شباكية / معسلات", grams: 80, carbs_per_100g: 55, fiber_per_100g: 2, sugar_per_100g: 32, gi: 75 },
+      { icon: "🍰", name: "كعكة / حلوى / بسكويت", grams: 80, carbs_per_100g: 52, fiber_per_100g: 1.8, sugar_per_100g: 25, gi: 68 }
+    ];
 
-    function updateUIFromRgb(r, g, b) {
-        r = Math.max(0, Math.min(255, r));
-        g = Math.max(0, Math.min(255, g));
-        b = Math.max(0, Math.min(255, b));
-        const hex = rgbToHex(r, g, b);
-        const hsl = rgbToHsl(r, g, b);
-        colorPicker.value = hex.toLowerCase();
-        hexInput.value = hex;
-        rInput.value = r; gInput.value = g; bInput.value = b;
-        hslDisplay.textContent = `HSL: ${hsl.h}°, ${hsl.s}%, ${hsl.l}%`;
-        swatchTarget.style.backgroundColor = hex;
-        targetHexText.textContent = hex;
-        targetRgbText.textContent = `RGB: ${r}, ${g}, ${b}`;
-    }
-    function updateUIFromHex(hex) {
-        const rgb = hexToRgb(hex);
-        if (rgb) updateUIFromRgb(rgb.r, rgb.g, rgb.b);
-    }
-
-    // === PRESET RENDERING ===
-    function renderPresets(presets, isExtracted = false) {
-        presetsContainer.innerHTML = '';
-        presetsContainer.dataset.extracted = isExtracted ? 'true' : 'false';
-        presets.forEach(p => {
-            const chip = document.createElement('div');
-            chip.className = 'preset-chip';
-            chip.style.background = p.color;
-            chip.title = p.name || p.color;
-            chip.dataset.color = p.color;
-            chip.addEventListener('click', () => {
-                updateUIFromHex(p.color);
-                calculateFormula();
-            });
-            presetsContainer.appendChild(chip);
-        });
-        presetSourceLabel.textContent = isExtracted ? t('presets.extracted') : t('presets.default');
-        presetSourceLabel.style.color = isExtracted ? 'var(--success)' : 'var(--text-muted)';
-    }
-
-    colorPicker.addEventListener('input', (e) => updateUIFromHex(e.target.value));
-    hexInput.addEventListener('change', (e) => {
-        let val = e.target.value;
-        if (!val.startsWith('#')) val = '#' + val;
-        updateUIFromHex(val);
-        calculateFormula();
-    });
-    [rInput, gInput, bInput].forEach(input => {
-        input.addEventListener('change', () => {
-            updateUIFromRgb(parseInt(rInput.value), parseInt(gInput.value), parseInt(bInput.value));
-            calculateFormula();
-        });
-    });
-
-    // === REFERENCE IMAGE PROCESSING ===
-    function extractPalette(img, numColors = 8) {
-        const tempCanvas = document.createElement('canvas');
-        const maxDim = 150;
-        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        tempCanvas.width = Math.max(1, Math.floor(img.width * scale));
-        tempCanvas.height = Math.max(1, Math.floor(img.height * scale));
-        const tCtx = tempCanvas.getContext('2d', { willReadFrequently: true });
-        tCtx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
-        const data = tCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height).data;
-        const buckets = {};
-        const step = 24;
-        for (let i = 0; i < data.length; i += 4) {
-            if (data[i + 3] < 128) continue;
-            const r = Math.round(data[i] / step) * step;
-            const g = Math.round(data[i + 1] / step) * step;
-            const b = Math.round(data[i + 2] / step) * step;
-            const key = `${Math.min(255, r)},${Math.min(255, g)},${Math.min(255, b)}`;
-            if (!buckets[key]) buckets[key] = { count: 0, r, g, b };
-            buckets[key].count++;
-        }
-        const sorted = Object.values(buckets).sort((a, b) => b.count - a.count);
-        const palette = [];
-        const minDistSq = 30 * 30;
-        for (const c of sorted) {
-            if (palette.length >= numColors) break;
-            let isDistinct = true;
-            for (const p of palette) {
-                const dist = (c.r - p.r)**2 + (c.g - p.g)**2 + (c.b - p.b)**2;
-                if (dist < minDistSq) { isDistinct = false; break; }
-            }
-            if (isDistinct) palette.push(c);
-        }
-        if (palette.length < numColors) {
-            for (const c of sorted) {
-                if (palette.length >= numColors) break;
-                if (!palette.find(p => p.r === c.r && p.g === c.g && p.b === c.b)) palette.push(c);
-            }
-        }
-        return palette.map(c => ({ color: rgbToHex(c.r, c.g, c.b), name: rgbToHex(c.r, c.g, c.b) }));
+    function detectFoodIcon(name = "") {
+      const s = String(name).toLowerCase();
+      if (/خبز|باكيط|pain|bread|toast/.test(s)) return "🥖";
+      if (/مسمن|ملوي|بغرير|حريش|حرشة|كرواسون/.test(s)) return "🥞";
+      if (/كسكس|couscous|سفة|أرز|رز|rice|معكرونة|سباغيتي|pasta|شعرية/.test(s)) return "🍚";
+      if (/طاجين|رفيسة|حريرة|مرق|tagine|soup/.test(s)) return "🍲";
+      if (/دجاج|chicken|poulet/.test(s)) return "🍗";
+      if (/لحم|كفتة|أسياخ|beef|meat|viande/.test(s)) return "🥩";
+      if (/سمك|سردين|روبيان|fish|poisson|tuna/.test(s)) return "🐟";
+      if (/بيض|عجة|egg|oeuf/.test(s)) return "🥚";
+      if (/عدس|حمص|فاصوليا|فول|بصارة|lentil|bean/.test(s)) return "🫘";
+      if (/بطاطس|بطاطا|potato|fries/.test(s)) return "🥔";
+      if (/سلطة|خضار|طماطم|خيار|باذنجان|فلفل|جزر|salad|veg/.test(s)) return "🥗";
+      if (/زيتون|زيت/.test(s)) return "🫒";
+      if (/حليب|رايب|لبن|زبادي|milk|yogurt/.test(s)) return "🥛";
+      if (/جبن|cheese/.test(s)) return "🧀";
+      if (/تمر|date/.test(s)) return "🌴";
+      if (/تفاح|برتقال|موز|عنب|بطيخ|فراولة|fruit|apple|banana|orange/.test(s)) return "🍎";
+      if (/شاي|tea/.test(s)) return "🍵";
+      if (/قهوة|coffee/.test(s)) return "☕";
+      if (/عصير|مشروب|juice|soda/.test(s)) return "🥤";
+      if (/شباكية|حلوى|كعكة|بسكويت|cake|sweet/.test(s)) return "🍰";
+      return "🍽️";
     }
 
-    function handleImage(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const img = new Image();
-            img.onload = () => {
-                loupe.style.display = 'none';
-                dropZone.style.display = 'none';
-                canvasContainer.classList.add('active');
-                const maxW = 600;
-                const scale = Math.min(1, maxW / img.width);
-                imageCanvas.width = img.width * scale;
-                imageCanvas.height = img.height * scale;
-                ctx.drawImage(img, 0, 0, imageCanvas.width, imageCanvas.height);
-                const extracted = extractPalette(img, 8);
-                if (extracted.length > 0) {
-                    renderPresets(extracted, true);
-                    updateUIFromHex(extracted[0].color);
-                } else {
-                    updateUIFromHex('#8A5A3A');
-                }
-                calculateFormula();
-            };
-            img.src = event.target.result;
-        };
-        reader.readAsDataURL(file);
+    const disclaimerModal = document.getElementById("disclaimerModal");
+    const disclaimerTimer = document.getElementById("disclaimerTimer");
+    const okDisclaimerBtn = document.getElementById("okDisclaimerBtn");
+    const deviceBadge = document.getElementById("deviceBadge");
+    const gearBtn = document.getElementById("gearBtn");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const presetSelect = document.getElementById("presetSelect");
+    const modelInput = document.getElementById("modelInput");
+    const endpointInput = document.getElementById("endpointInput");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const testConnBtn = document.getElementById("testConnBtn");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const preMealBgInput = document.getElementById("preMealBgInput");
+    const bgUnitSelect = document.getElementById("bgUnitSelect");
+    const diabetesTypeSelect = document.getElementById("diabetesTypeSelect");
+    const medSelect = document.getElementById("medSelect");
+    const medTimingRelation = document.getElementById("medTimingRelation");
+    const medTimingMins = document.getElementById("medTimingMins");
+    const medDoseFactor = document.getElementById("medDoseFactor");
+    const doseAlertBox = document.getElementById("doseAlertBox");
+    const medBehaviorBox = document.getElementById("medBehaviorBox");
+    const hba1cInput = document.getElementById("hba1cInput");
+    const ageInput = document.getElementById("ageInput");
+    const targetBgInput = document.getElementById("targetBgInput");
+    const targetUnitLabel = document.getElementById("targetUnitLabel");
+    const fitTargetBtn = document.getElementById("fitTargetBtn");
+    const curveBadge = document.getElementById("curveBadge");
+    const camBtn = document.getElementById("camBtn");
+    const pickBtn = document.getElementById("pickBtn");
+    const fileInput = document.getElementById("fileInput");
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const preview = document.getElementById("preview");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const statusEl = document.getElementById("status");
+    const toggleAddIngBtn = document.getElementById("toggleAddIngBtn");
+    const addIngForm = document.getElementById("addIngForm");
+    const presetSearchInput = document.getElementById("presetSearchInput");
+    const presetFoodSelect = document.getElementById("presetFoodSelect");
+    const usePresetFoodBtn = document.getElementById("usePresetFoodBtn");
+    const confirmAddIngBtn = document.getElementById("confirmAddIngBtn");
+    const itemsBox = document.getElementById("itemsBox");
+    const summaryBox = document.getElementById("summaryBox");
+    const curveStats = document.getElementById("curveStats");
+    const pointInspector = document.getElementById("pointInspector");
+    const curveCanvas = document.getElementById("curveCanvas");
+    const aiAdvice = document.getElementById("aiAdvice");
+
+    let streamRef = null;
+    let currentDataUrl = null;
+    let items = [];
+    let editingIndex = null;
+    let lastTotals = { gl: 0, sugar: 0, netCarbs: 0, avgGi: 0 };
+    let selectedPointIdx = null;
+    let plottedNodes = [];
+    let disclaimerRemainingSec = 20;
+    let disclaimerIntervalId = null;
+
+    function updateDeviceAndOrientationBadge() {
+      const w = window.innerWidth;
+      if (w >= 1024) {
+        deviceBadge.textContent = "💻 حاسوب (جنباً إلى جنب)";
+      } else if (w >= 720) {
+        deviceBadge.textContent = "📟 لوحي / طابليت (جنباً إلى جنب)";
+      } else {
+        deviceBadge.textContent = "📱 هاتف";
+      }
     }
 
-    dropZone.addEventListener('click', () => imageUpload.click());
-    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
-    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-    dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('dragover');
-        if (e.dataTransfer.files.length) handleImage(e.dataTransfer.files[0]);
-    });
-    imageUpload.addEventListener('change', (e) => {
-        if (e.target.files.length) handleImage(e.target.files[0]);
-        e.target.value = ''; 
-    });
-    changeImageBtn.addEventListener('click', () => {
-        imageUpload.value = ''; 
-        imageUpload.click();
-    });
-    removeImageBtn.addEventListener('click', () => {
-        imageUpload.value = '';
-        canvasContainer.classList.remove('active');
-        dropZone.style.display = 'flex';
-        ctx.clearRect(0, 0, imageCanvas.width, imageCanvas.height);
-        imageCanvas.width = 0;
-        imageCanvas.height = 0;
-        loupe.style.display = 'none';
-        renderPresets(DEFAULT_PRESETS, false);
-        updateUIFromHex('#8A5A3A');
-        calculateFormula();
-    });
-
-    imageCanvas.addEventListener('mousemove', (e) => {
-        const rect = imageCanvas.getBoundingClientRect();
-        const x = Math.floor((e.clientX - rect.left) * (imageCanvas.width / rect.width));
-        const y = Math.floor((e.clientY - rect.top) * (imageCanvas.height / rect.height));
-        if (x >= 0 && x < imageCanvas.width && y >= 0 && y < imageCanvas.height) {
-            loupe.style.display = 'block';
-            const wrapperRect = canvasWrapper.getBoundingClientRect();
-            loupe.style.left = (e.clientX - wrapperRect.left - 40) + 'px';
-            loupe.style.top = (e.clientY - wrapperRect.top - 40) + 'px';
-            const pixel = ctx.getImageData(x, y, 1, 1).data;
-            loupe.width = 80; loupe.height = 80;
-            const loupeCtx = loupe.getContext('2d');
-            loupeCtx.imageSmoothingEnabled = false;
-            loupeCtx.fillStyle = `rgb(${pixel[0]},${pixel[1]},${pixel[2]})`;
-            loupeCtx.fillRect(0, 0, 80, 80);
-            loupeCtx.strokeStyle = '#fff';
-            loupeCtx.lineWidth = 1;
-            loupeCtx.beginPath();
-            loupeCtx.moveTo(40, 30); loupeCtx.lineTo(40, 50);
-            loupeCtx.moveTo(30, 40); loupeCtx.lineTo(50, 40);
-            loupeCtx.stroke();
-        } else loupe.style.display = 'none';
-    });
-    imageCanvas.addEventListener('mouseleave', () => { loupe.style.display = 'none'; });
-    imageCanvas.addEventListener('click', (e) => {
-        const rect = imageCanvas.getBoundingClientRect();
-        const x = Math.floor((e.clientX - rect.left) * (imageCanvas.width / rect.width));
-        const y = Math.floor((e.clientY - rect.top) * (imageCanvas.height / rect.height));
-        if (x >= 0 && x < imageCanvas.width && y >= 0 && y < imageCanvas.height) {
-            const pixel = ctx.getImageData(x, y, 1, 1).data;
-            updateUIFromRgb(pixel[0], pixel[1], pixel[2]);
-            calculateFormula();
-        }
-    });
-
-    // === SCENE VISUALIZER ===
-    let originalImageData = null;
-    let originalDataArray = null;
-    let baseCanvasW = 0, baseCanvasH = 0;
-    let originalSceneImg = null;
-    let strokes = [];
-    let redoStack = [];         // NEW: redo history
-    let activeStrokeForPreview = null;
-    let globalPaintedMask = null;
-    let isComparing = false;
-    let currentMode = 'paint';
-
-    let zoomLevelVal = 1;
-    let panX = 0, panY = 0;
-    const MIN_ZOOM = 0.5;
-    const MAX_ZOOM = 8;
-    let isPanning = false;
-    let panStartX = 0, panStartY = 0;
-    let panOriginX = 0, panOriginY = 0;
-    let spaceHeld = false;
-    let dragMoved = false;
-
-    // === TOAST ===
-    let toastEl = null;
-    let toastTimer = null;
-    function showToast(msg) {
-        if (!toastEl) {
-            toastEl = document.createElement('div');
-            toastEl.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0a0a0c;border:1px solid var(--accent);color:var(--accent);padding:12px 20px;border-radius:8px;font-family:var(--font-mono);font-size:0.85rem;z-index:9999;box-shadow:0 4px 20px rgba(0,229,255,0.2);transition:opacity 0.3s;';
-            document.body.appendChild(toastEl);
-        }
-        toastEl.textContent = msg;
-        toastEl.style.opacity = '1';
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, 2500);
+    function dismissDisclaimer() {
+      if (disclaimerIntervalId) {
+        clearInterval(disclaimerIntervalId);
+        disclaimerIntervalId = null;
+      }
+      disclaimerModal.classList.add("hidden");
     }
 
-    // === UNDO / REDO BUTTON STATE ===
-    function updateUndoRedoButtons() {
-        vizUndoBtn.disabled = strokes.length === 0;
-        vizRedoBtn.disabled = redoStack.length === 0;
-    }
-
-    // === EXPORT: SAVE PAINTED IMAGE AS PNG ===
-    function saveImageAsPNG() {
-        if (!originalImageData || sceneCanvas.width === 0) {
-            showToast(t('toast.noImage'));
-            return;
-        }
-        if (isComparing) {
-            isComparing = false;
-            renderScene();
-        }
-        const dataURL = sceneCanvas.toDataURL('image/png');
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        const filename = `protint-mockup-${yyyy}-${mm}-${dd}.png`;
-        const link = document.createElement('a');
-        link.href = dataURL;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showToast(t('toast.savedImage'));
-    }
-
-    // === EXPORT: SAVE RECIPE AS TXT ===
-    function saveRecipeAsTxt() {
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        const hh = String(today.getHours()).padStart(2, '0');
-        const mn = String(today.getMinutes()).padStart(2, '0');
-        const timestamp = `${yyyy}-${mm}-${dd} ${hh}:${mn}`;
-        const filename = `protint-recipe-${yyyy}-${mm}-${dd}.txt`;
-        const targetHex = hexInput.value;
-        const targetRgb = `${rInput.value}, ${gInput.value}, ${bInput.value}`;
-        const totalBatch = parseFloat(totalWeightInput.value) || 0;
-        const baseType = baseSelect.value;
-        const baseLabel = getBaseDisplayName(baseType);
-        const ingredientLines = [];
-        const rows = recipeList.querySelectorAll('.recipe-row');
-        rows.forEach(row => {
-            const name = row.querySelector('.recipe-name').textContent.trim();
-            const pct = row.querySelector('.recipe-percent').textContent.trim();
-            const weight = row.querySelector('.recipe-weight').textContent.trim();
-            ingredientLines.push(`  - ${name.padEnd(28)} ${pct.padStart(8)}   ${weight}`);
-        });
-        const totalText = totalMixWeight.textContent.trim().replace(/\s+/g, ' ');
-        const lines = [];
-        lines.push('===========================================');
-        lines.push(`  ${t('recipeHeader')}`);
-        lines.push('===========================================');
-        lines.push(`${t('recipeGenerated')}: ${timestamp}`);
-        lines.push('');
-        lines.push(`--- ${t('recipeTarget')} ---`);
-        lines.push(`  HEX: ${targetHex}`);
-        lines.push(`  RGB: ${targetRgb}`);
-        lines.push('');
-        lines.push(`--- ${t('recipeBatch')} ---`);
-        lines.push(`  Total Batch: ${totalBatch} g`);
-        lines.push(`  ${t('recipeBase')}: ${baseLabel}`);
-        lines.push('');
-        lines.push(`--- ${t('recipeIngredients')} ---`);
-        lines.push(...ingredientLines);
-        lines.push('');
-        lines.push('-------------------------------------------');
-        lines.push(`  ${t('recipeTotal')}: ${totalText}`);
-        lines.push('-------------------------------------------');
-        lines.push('');
-        lines.push(`${t('recipeDisclaimer')}`);
-        lines.push('');
-        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(t('toast.savedRecipe'));
-    }
-
-    function getImageCoords(e) {
-        const viewportRect = sceneViewport.getBoundingClientRect();
-        const localX = e.clientX - viewportRect.left;
-        const localY = e.clientY - viewportRect.top;
-        const imgX = (localX - panX) / zoomLevelVal;
-        const imgY = (localY - panY) / zoomLevelVal;
-        return { imgX, imgY, localX, localY };
-    }
-
-    function applyTransform() {
-        zoomLevelVal = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomLevelVal));
-        sceneTransform.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevelVal})`;
-        zoomLevel.textContent = `${Math.round(zoomLevelVal * 100)}%`;
-    }
-
-    function fitScene() {
-        if (baseCanvasW === 0) return;
-        const containerRect = sceneViewport.getBoundingClientRect();
-        if (containerRect.width === 0) return;
-        const fitScale = Math.min(containerRect.width / baseCanvasW, containerRect.height / baseCanvasH, 1);
-        zoomLevelVal = fitScale;
-        panX = (containerRect.width - baseCanvasW * fitScale) / 2;
-        panY = (containerRect.height - baseCanvasH * fitScale) / 2;
-        applyTransform();
-    }
-
-    function setZoom(newZoom, cx, cy) {
-        if (baseCanvasW === 0) return;
-        newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
-        const containerRect = sceneViewport.getBoundingClientRect();
-        if (cx === undefined) {
-            cx = containerRect.width / 2;
-            cy = containerRect.height / 2;
-        }
-        const worldX = (cx - panX) / zoomLevelVal;
-        const worldY = (cy - panY) / zoomLevelVal;
-        zoomLevelVal = newZoom;
-        panX = cx - worldX * zoomLevelVal;
-        panY = cy - worldY * zoomLevelVal;
-        applyTransform();
-    }
-
-    sceneViewport.addEventListener('wheel', (e) => {
-        if (sceneCanvas.width === 0) return;
-        e.preventDefault();
-        const rect = sceneViewport.getBoundingClientRect();
-        const cx = e.clientX - rect.left;
-        const cy = e.clientY - rect.top;
-        const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-        setZoom(zoomLevelVal * factor, cx, cy);
-    }, { passive: false });
-
-    zoomInBtn.addEventListener('click', () => setZoom(zoomLevelVal * 1.3));
-    zoomOutBtn.addEventListener('click', () => setZoom(zoomLevelVal / 1.3));
-    zoomFitBtn.addEventListener('click', () => fitScene());
-
-    function setMode(mode) {
-        currentMode = mode;
-        if (mode === 'paint') {
-            modePaintBtn.classList.add('active');
-            modePanBtn.classList.remove('active');
-            sceneViewport.classList.remove('pan-mode');
-            sceneViewport.classList.add('paint-mode');
+    function startDisclaimerCountdown() {
+      disclaimerRemainingSec = 20;
+      disclaimerTimer.textContent = "تختفي تلقائياً خلال " + disclaimerRemainingSec + " ثانية";
+      disclaimerIntervalId = setInterval(() => {
+        disclaimerRemainingSec -= 1;
+        if (disclaimerRemainingSec <= 0) {
+          dismissDisclaimer();
         } else {
-            modePaintBtn.classList.remove('active');
-            modePanBtn.classList.add('active');
-            sceneViewport.classList.add('pan-mode');
-            sceneViewport.classList.remove('paint-mode');
+          disclaimerTimer.textContent = "تختفي تلقائياً خلال " + disclaimerRemainingSec + " ثانية";
         }
-    }
-    modePaintBtn.addEventListener('click', () => setMode('paint'));
-    modePanBtn.addEventListener('click', () => setMode('pan'));
-
-    window.addEventListener('keydown', (e) => {
-        if (e.code === 'Space' && !e.repeat && currentMode === 'paint' && sceneCanvas.width > 0) {
-            spaceHeld = true;
-            sceneViewport.classList.add('pan-mode');
-            sceneViewport.classList.remove('paint-mode');
-            e.preventDefault();
-        }
-        // Keyboard shortcuts for undo/redo
-        if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
-            if (!vizUndoBtn.disabled) { e.preventDefault(); undoLastStroke(); }
-        }
-        if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
-            if (!vizRedoBtn.disabled) { e.preventDefault(); redoLastStroke(); }
-        }
-    });
-    window.addEventListener('keyup', (e) => {
-        if (e.code === 'Space') {
-            spaceHeld = false;
-            if (currentMode === 'paint') {
-                sceneViewport.classList.remove('pan-mode');
-                sceneViewport.classList.add('paint-mode');
-            }
-        }
-    });
-
-    sceneViewport.addEventListener('mousedown', (e) => {
-        if (sceneCanvas.width === 0) return;
-        const shouldPan = currentMode === 'pan' || spaceHeld || e.button === 1 || e.button === 2;
-        if (shouldPan) {
-            e.preventDefault();
-            isPanning = true;
-            dragMoved = false;
-            panStartX = e.clientX;
-            panStartY = e.clientY;
-            panOriginX = panX;
-            panOriginY = panY;
-            sceneViewport.classList.add('dragging');
-        }
-    });
-
-    window.addEventListener('mousemove', (e) => {
-        if (!isPanning) return;
-        const dx = e.clientX - panStartX;
-        const dy = e.clientY - panStartY;
-        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
-        panX = panOriginX + dx;
-        panY = panOriginY + dy;
-        applyTransform();
-    });
-
-    window.addEventListener('mouseup', () => {
-        if (isPanning) {
-            isPanning = false;
-            sceneViewport.classList.remove('dragging');
-        }
-    });
-
-    sceneViewport.addEventListener('contextmenu', (e) => {
-        if (sceneCanvas.width > 0) e.preventDefault();
-    });
-
-    sceneViewport.addEventListener('mousemove', (e) => {
-        if (sceneCanvas.width === 0 || currentMode !== 'paint' || spaceHeld || isPanning) {
-            precisionCrosshair.style.display = 'none';
-            return;
-        }
-        const rect = sceneViewport.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        precisionCrosshair.style.left = x + 'px';
-        precisionCrosshair.style.top = y + 'px';
-        precisionCrosshair.style.display = 'block';
-    });
-    sceneViewport.addEventListener('mouseleave', () => {
-        precisionCrosshair.style.display = 'none';
-    });
-
-    sceneViewport.addEventListener('click', (e) => {
-        if (sceneCanvas.width === 0 || isComparing) return;
-        if (isPanning || dragMoved) { dragMoved = false; return; }
-        if (currentMode !== 'paint' || spaceHeld) return;
-
-        const { imgX, imgY } = getImageCoords(e);
-        const x = Math.floor(imgX);
-        const y = Math.floor(imgY);
-        if (x < 0 || x >= sceneCanvas.width || y < 0 || y >= sceneCanvas.height) return;
-
-        const idx = y * sceneCanvas.width + x;
-        if (globalPaintedMask && globalPaintedMask[idx] === 1) {
-            return;
-        }
-
-        const tolerance = parseInt(vizTolerance.value);
-        const fillColor = hexInput.value;
-        const fillAll = fillAllSimilarCheckbox.checked;
-        const newStroke = createStrokeFromSeed(x, y, tolerance, fillColor, fillAll);
-        if (newStroke) {
-            strokes.push(newStroke);
-            activeStrokeForPreview = newStroke;
-            // New paint action invalidates redo history
-            redoStack = [];
-            renderScene();
-            updateUndoRedoButtons();
-        }
-    });
-
-    function createStrokeFromSeed(seedX, seedY, tolerance, fillHex, fillAllSimilar) {
-        const w = baseCanvasW;
-        const h = baseCanvasH;
-        const data = originalDataArray;
-        const seedIdx = (seedY * w + seedX) * 4;
-        const seedR = data[seedIdx];
-        const seedG = data[seedIdx + 1];
-        const seedB = data[seedIdx + 2];
-        const tolSq = tolerance * tolerance;
-        const mask = new Uint8Array(w * h);
-        const fillRgb = hexToRgb(fillHex);
-        const stack = [[seedX, seedY]];
-        const visited = new Uint8Array(w * h);
-        while (stack.length > 0) {
-            const [cx, cy] = stack.pop();
-            const idx = cy * w + cx;
-            if (visited[idx]) continue;
-            visited[idx] = 1;
-            const pIdx = idx * 4;
-            const r = data[pIdx], g = data[pIdx + 1], b = data[pIdx + 2];
-            const distSq = (r - seedR)**2 + (g - seedG)**2 + (b - seedB)**2;
-            if (distSq > tolSq) continue;
-            if (globalPaintedMask && globalPaintedMask[idx] === 1) continue;
-            mask[idx] = 1;
-            const neighbors = [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
-            for (const [nx, ny] of neighbors) {
-                if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
-                const nIdx = ny * w + nx;
-                if (visited[nIdx]) continue;
-                const npIdx = nIdx * 4;
-                const nr = data[npIdx], ng = data[npIdx + 1], nb = data[npIdx + 2];
-                const lumCurr = 0.299 * r + 0.587 * g + 0.114 * b;
-                const lumNext = 0.299 * nr + 0.587 * ng + 0.114 * nb;
-                if (Math.abs(lumCurr - lumNext) > 55) continue;
-                const nDistSq = (nr - seedR)**2 + (ng - seedG)**2 + (nb - seedB)**2;
-                if (nDistSq <= tolSq) stack.push([nx, ny]);
-            }
-        }
-        if (fillAllSimilar) {
-            for (let i = 0; i < w * h; i++) {
-                if (mask[i]) continue;
-                if (globalPaintedMask && globalPaintedMask[i] === 1) continue;
-                const pIdx = i * 4;
-                const r = data[pIdx], g = data[pIdx + 1], b = data[pIdx + 2];
-                const distSq = (r - seedR)**2 + (g - seedG)**2 + (b - seedB)**2;
-                if (distSq <= tolSq) mask[i] = 1;
-            }
-        }
-        let hasAny = false;
-        for (let i = 0; i < w * h; i++) { if (mask[i]) { hasAny = true; break; } }
-        if (!hasAny) return null;
-        return { mask, seedR, seedG, seedB, seedX, seedY, tolerance, fillColor: fillRgb };
+      }, 1000);
     }
 
-    function renderScene() {
-        if (!originalImageData) return;
-        const w = baseCanvasW, h = baseCanvasH;
-        const output = new ImageData(new Uint8ClampedArray(originalImageData.data), w, h);
-        const outData = output.data;
-        const opacity = parseInt(vizOpacity.value) / 100;
+    okDisclaimerBtn.addEventListener("click", dismissDisclaimer);
 
-        // Rebuild painted mask from scratch — pixels from removed strokes become free again
-        globalPaintedMask = new Uint8Array(w * h);
+    function populateMedSelect() {
+      medSelect.innerHTML = "";
+      DIABETES_MEDS.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.name;
+        medSelect.appendChild(opt);
+      });
+    }
 
-        for (const stroke of strokes) {
-            const mask = stroke.mask;
-            const fill = stroke.fillColor;
-            for (let i = 0; i < w * h; i++) {
-                if (!mask[i]) continue;
-                if (globalPaintedMask[i]) continue;
-                const pIdx = i * 4;
-                const origR = outData[pIdx];
-                const origG = outData[pIdx + 1];
-                const origB = outData[pIdx + 2];
+    function getSelectedMed() {
+      return DIABETES_MEDS.find(m => m.id === medSelect.value) || DIABETES_MEDS[0];
+    }
 
-                const lum = (0.299 * origR + 0.587 * origG + 0.114 * origB) / 255;
-
-                let edgeFactor = 0;
-                const cx = i % w, cy = (i / w) | 0;
-                const lumAt = (xx, yy) => {
-                    if (xx < 0 || xx >= w || yy < 0 || yy >= h) return lum;
-                    const pp = (yy * w + xx) * 4;
-                    return (0.299 * outData[pp] + 0.587 * outData[pp + 1] + 0.114 * outData[pp + 2]) / 255;
-                };
-                if (cx > 0) edgeFactor = Math.max(edgeFactor, Math.abs(lum - lumAt(cx - 1, cy)));
-                if (cx < w - 1) edgeFactor = Math.max(edgeFactor, Math.abs(lum - lumAt(cx + 1, cy)));
-                if (cy > 0) edgeFactor = Math.max(edgeFactor, Math.abs(lum - lumAt(cx, cy - 1)));
-                if (cy < h - 1) edgeFactor = Math.max(edgeFactor, Math.abs(lum - lumAt(cx, cy + 1)));
-
-                const shadowMult = 0.35 + lum * 1.30;
-                const edgeFade = Math.min(1, edgeFactor * 4);
-                const effectiveOpacity = opacity * (1 - edgeFade * 0.7);
-
-                const blendR = Math.min(255, fill.r * shadowMult);
-                const blendG = Math.min(255, fill.g * shadowMult);
-                const blendB = Math.min(255, fill.b * shadowMult);
-
-                outData[pIdx] = Math.round(origR * (1 - effectiveOpacity) + blendR * effectiveOpacity);
-                outData[pIdx + 1] = Math.round(origG * (1 - effectiveOpacity) + blendG * effectiveOpacity);
-                outData[pIdx + 2] = Math.round(origB * (1 - effectiveOpacity) + blendB * effectiveOpacity);
-
-                globalPaintedMask[i] = 1;
-            }
+    function populatePresetSelect(filterStr = "") {
+      const q = filterStr.trim().toLowerCase();
+      presetFoodSelect.innerHTML = "<option value=''>-- اختر مكوناً من القائمة (" + PRESET_FOODS.length + " متوفر) --</option>";
+      PRESET_FOODS.forEach((f, i) => {
+        if (!q || f.name.toLowerCase().includes(q) || f.icon.includes(q)) {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = f.icon + " " + f.name + " (" + f.grams + "g)";
+          presetFoodSelect.appendChild(opt);
         }
-        sCtx.putImageData(output, 0, 0);
+      });
     }
 
-    // === UNDO / REDO ===
-    function undoLastStroke() {
-        if (strokes.length === 0) return;
-        const removed = strokes.pop();
-        redoStack.push(removed);
-        activeStrokeForPreview = strokes[strokes.length - 1] || null;
-        // renderScene rebuilds globalPaintedMask from remaining strokes,
-        // so the removed region is immediately paintable again
-        renderScene();
-        updateUndoRedoButtons();
-    }
-
-    function redoLastStroke() {
-        if (redoStack.length === 0) return;
-        const restored = redoStack.pop();
-        strokes.push(restored);
-        activeStrokeForPreview = restored;
-        renderScene();
-        updateUndoRedoButtons();
-    }
-
-    function resetScene() {
-        if (!originalImageData) return;
-        strokes = [];
-        redoStack = [];
-        activeStrokeForPreview = null;
-        globalPaintedMask = new Uint8Array(baseCanvasW * baseCanvasH);
-        sCtx.putImageData(originalImageData, 0, 0);
-        updateUndoRedoButtons();
-    }
-
-    function handleSceneImage(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const img = new Image();
-            img.onload = () => {
-                originalSceneImg = img;
-                const maxDim = 1200;
-                let scale = 1;
-                if (img.width > maxDim || img.height > maxDim) {
-                    scale = Math.min(maxDim / img.width, maxDim / img.height);
-                }
-                baseCanvasW = Math.floor(img.width * scale);
-                baseCanvasH = Math.floor(img.height * scale);
-                sceneCanvas.width = baseCanvasW;
-                sceneCanvas.height = baseCanvasH;
-                sceneCanvasProcess.width = baseCanvasW;
-                sceneCanvasProcess.height = baseCanvasH;
-                sceneCanvas.style.width = baseCanvasW + 'px';
-                sceneCanvas.style.height = baseCanvasH + 'px';
-                pCtx.drawImage(img, 0, 0, baseCanvasW, baseCanvasH);
-                originalImageData = pCtx.getImageData(0, 0, baseCanvasW, baseCanvasH);
-                originalDataArray = originalImageData.data;
-                sCtx.drawImage(img, 0, 0, baseCanvasW, baseCanvasH);
-                strokes = [];
-                redoStack = [];
-                activeStrokeForPreview = null;
-                globalPaintedMask = new Uint8Array(baseCanvasW * baseCanvasH);
-                vizDropZone.style.display = 'none';
-                sceneViewport.classList.remove('hidden');
-                vizSaveBtn.disabled = false;
-                requestAnimationFrame(() => fitScene());
-                updateUndoRedoButtons();
-            };
-            img.src = event.target.result;
-        };
-        reader.readAsDataURL(file);
-    }
-
-    vizDropZone.addEventListener('click', () => sceneUpload.click());
-    vizDropZone.addEventListener('dragover', (e) => { e.preventDefault(); vizDropZone.classList.add('dragover'); });
-    vizDropZone.addEventListener('dragleave', () => vizDropZone.classList.remove('dragover'));
-    vizDropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        vizDropZone.classList.remove('dragover');
-        if (e.dataTransfer.files.length) handleSceneImage(e.dataTransfer.files[0]);
-    });
-    sceneUpload.addEventListener('change', (e) => {
-        if (e.target.files.length) handleSceneImage(e.target.files[0]);
-        e.target.value = ''; 
-    });
-    vizChangeBtn.addEventListener('click', () => { sceneUpload.value = ''; sceneUpload.click(); });
-    vizClearBtn.addEventListener('click', () => {
-        sceneUpload.value = '';
-        vizDropZone.style.display = 'flex';
-        sceneViewport.classList.add('hidden');
-        sCtx.clearRect(0, 0, sceneCanvas.width, sceneCanvas.height);
-        pCtx.clearRect(0, 0, sceneCanvasProcess.width, sceneCanvasProcess.height);
-        sceneCanvas.width = 0; sceneCanvas.height = 0;
-        sceneCanvasProcess.width = 0; sceneCanvasProcess.height = 0;
-        baseCanvasW = 0; baseCanvasH = 0;
-        originalSceneImg = null;
-        originalImageData = null;
-        originalDataArray = null;
-        strokes = [];
-        redoStack = [];
-        activeStrokeForPreview = null;
-        globalPaintedMask = null;
-        vizSaveBtn.disabled = true;
-        zoomLevelVal = 1; panX = 0; panY = 0;
-        applyTransform();
-        updateUndoRedoButtons();
-    });
-    vizUndoBtn.addEventListener('click', undoLastStroke);
-    vizRedoBtn.addEventListener('click', redoLastStroke);
-    vizResetBtn.addEventListener('click', resetScene);
-
-    vizSaveBtn.addEventListener('click', saveImageAsPNG);
-    saveRecipeBtn.addEventListener('click', saveRecipeAsTxt);
-
-    function startCompare(e) {
-        e.preventDefault();
-        if (!originalImageData) return;
-        isComparing = true;
-        sCtx.putImageData(originalImageData, 0, 0);
-    }
-    function endCompare(e) {
-        e.preventDefault();
-        if (!isComparing) return;
-        isComparing = false;
-        renderScene();
-    }
-    vizCompareBtn.addEventListener('mousedown', startCompare);
-    vizCompareBtn.addEventListener('mouseup', endCompare);
-    vizCompareBtn.addEventListener('mouseleave', endCompare);
-    vizCompareBtn.addEventListener('touchstart', startCompare);
-    vizCompareBtn.addEventListener('touchend', endCompare);
-
-    vizOpacity.addEventListener('input', (e) => {
-        vizOpacityVal.textContent = e.target.value + '%';
-        if (strokes.length > 0 && !isComparing) renderScene();
+    presetSearchInput.addEventListener("input", () => {
+      populatePresetSelect(presetSearchInput.value);
     });
 
-    vizTolerance.addEventListener('input', (e) => {
-        vizToleranceVal.textContent = e.target.value;
-        if (activeStrokeForPreview && !isComparing) {
-            const lastStroke = activeStrokeForPreview;
-            const newTol = parseInt(e.target.value);
-            const fillHex = rgbToHex(lastStroke.fillColor.r, lastStroke.fillColor.g, lastStroke.fillColor.b);
-            if (lastStroke.seedX !== undefined && lastStroke.seedY !== undefined) {
-                strokes.pop();
-                renderScene();
-                const recomputed = createStrokeFromSeed(lastStroke.seedX, lastStroke.seedY, newTol, fillHex, fillAllSimilarCheckbox.checked);
-                if (recomputed) {
-                    strokes.push(recomputed);
-                    activeStrokeForPreview = recomputed;
-                } else {
-                    strokes.push(lastStroke);
-                    activeStrokeForPreview = lastStroke;
-                }
-                renderScene();
-                updateUndoRedoButtons();
-            }
+    function saveCfg() {
+      localStorage.setItem(CFG_KEY, JSON.stringify({
+        preset: presetSelect.value,
+        endpoint: endpointInput.value.trim(),
+        model: modelInput.value.trim(),
+        apiKey: apiKeyInput.value.trim()
+      }));
+    }
+
+    function loadCfg() {
+      try {
+        const raw = localStorage.getItem(CFG_KEY);
+        if (raw) {
+          const c = JSON.parse(raw);
+          if (c.preset && PRESETS[c.preset]) presetSelect.value = c.preset;
+          endpointInput.value = c.endpoint || PRESETS[presetSelect.value].endpoint;
+          modelInput.value = c.model || PRESETS[presetSelect.value].model;
+          apiKeyInput.value = c.apiKey || "";
+          return;
         }
+      } catch (e) {}
+      endpointInput.value = PRESETS.openai.endpoint;
+      modelInput.value = PRESETS.openai.model;
+    }
+
+    function saveBgCfg() {
+      localStorage.setItem(BG_KEY, JSON.stringify({
+        bg: preMealBgInput.value,
+        unit: bgUnitSelect.value,
+        dtype: diabetesTypeSelect.value,
+        med: medSelect.value,
+        timingRel: medTimingRelation.value,
+        timingMins: medTimingMins.value,
+        doseFactor: medDoseFactor.value,
+        hba1c: hba1cInput.value,
+        age: ageInput.value,
+        target: targetBgInput.value
+      }));
+    }
+
+    function syncUnitBoundsAndLabels() {
+      const isMg = bgUnitSelect.value === "mg_dl";
+      targetUnitLabel.textContent = isMg ? "mg/dL" : "g/L";
+      if (isMg) {
+        preMealBgInput.step = "1";
+        preMealBgInput.min = "35";
+        preMealBgInput.max = "600";
+        targetBgInput.step = "5";
+        targetBgInput.min = "70";
+        targetBgInput.max = "350";
+      } else {
+        preMealBgInput.step = "0.01";
+        preMealBgInput.min = "0.2";
+        preMealBgInput.max = "6";
+        targetBgInput.step = "0.05";
+        targetBgInput.min = "0.7";
+        targetBgInput.max = "3.5";
+      }
+    }
+
+    function syncTimingInputState() {
+      if (medTimingRelation.value === "with") {
+        medTimingMins.value = "0";
+        medTimingMins.disabled = true;
+      } else {
+        medTimingMins.disabled = false;
+        if ((parseFloat(medTimingMins.value) || 0) === 0) {
+          medTimingMins.value = "15";
+        }
+      }
+    }
+
+    function loadBgCfg() {
+      try {
+        const raw = localStorage.getItem(BG_KEY);
+        if (raw) {
+          const b = JSON.parse(raw);
+          if (b.unit === "mg_dl" || b.unit === "g_l") bgUnitSelect.value = b.unit;
+          if (b.dtype === "type1" || b.dtype === "type2") diabetesTypeSelect.value = b.dtype;
+          if (b.med && DIABETES_MEDS.some(m => m.id === b.med)) medSelect.value = b.med;
+          if (b.timingRel === "with" || b.timingRel === "before" || b.timingRel === "after") {
+            medTimingRelation.value = b.timingRel;
+          }
+          if (b.timingMins !== undefined && b.timingMins !== "") medTimingMins.value = b.timingMins;
+          if (b.doseFactor !== undefined && b.doseFactor !== "") medDoseFactor.value = b.doseFactor;
+          if (b.bg !== undefined && b.bg !== "") preMealBgInput.value = b.bg;
+          if (b.hba1c !== undefined && b.hba1c !== "") hba1cInput.value = b.hba1c;
+          if (b.age !== undefined && b.age !== "") ageInput.value = b.age;
+          if (b.target !== undefined && b.target !== "") targetBgInput.value = b.target;
+        }
+      } catch (e) {}
+      syncUnitBoundsAndLabels();
+      syncTimingInputState();
+    }
+
+    bgUnitSelect.addEventListener("change", () => {
+      const prevUnit = bgUnitSelect.dataset.prevUnit || "g_l";
+      const val = parseFloat(preMealBgInput.value);
+      const tgt = parseFloat(targetBgInput.value);
+
+      if (prevUnit === "g_l" && bgUnitSelect.value === "mg_dl") {
+        if (!isNaN(val) && val > 0) preMealBgInput.value = Math.round(val * 100);
+        if (!isNaN(tgt) && tgt > 0) targetBgInput.value = Math.round(tgt * 100);
+      } else if (prevUnit === "mg_dl" && bgUnitSelect.value === "g_l") {
+        if (!isNaN(val) && val > 0) preMealBgInput.value = (val / 100).toFixed(2);
+        if (!isNaN(tgt) && tgt > 0) targetBgInput.value = (tgt / 100).toFixed(2);
+      }
+      bgUnitSelect.dataset.prevUnit = bgUnitSelect.value;
+      syncUnitBoundsAndLabels();
+      saveBgCfg();
+      renderCurve();
     });
 
-    // === GRAMMAGE CALCULATION ===
-    const COLORANTS = {
-        white:  { r: 255, g: 255, b: 255, key: 'comp.white' },
-        black:  { r: 20,  g: 20,  b: 20,  key: 'comp.black' },
-        red:    { r: 220, g: 20,  b: 20,  key: 'comp.red' },
-        yellow: { r: 250, g: 220, b: 20,  key: 'comp.yellow' },
-        blue:   { r: 20,  g: 50,  b: 200, key: 'comp.blue' }
+    medTimingRelation.addEventListener("change", () => {
+      syncTimingInputState();
+      saveBgCfg();
+      renderCurve();
+    });
+
+    [preMealBgInput, diabetesTypeSelect, medSelect, medTimingMins, medDoseFactor, hba1cInput, ageInput, targetBgInput].forEach(el => {
+      el.addEventListener("input", () => {
+        saveBgCfg();
+        renderCurve();
+      });
+      el.addEventListener("change", () => {
+        saveBgCfg();
+        renderCurve();
+      });
+    });
+
+    gearBtn.addEventListener("click", () => {
+      settingsPanel.classList.toggle("open");
+    });
+
+    closeSettingsBtn.addEventListener("click", () => {
+      saveCfg();
+      settingsPanel.classList.remove("open");
+      statusEl.textContent = "تم حفظ الإعدادات.";
+    });
+
+    presetSelect.addEventListener("change", () => {
+      const p = PRESETS[presetSelect.value];
+      if (p && presetSelect.value !== "custom") {
+        endpointInput.value = p.endpoint;
+        modelInput.value = p.model;
+      }
+      saveCfg();
+    });
+
+    [endpointInput, modelInput, apiKeyInput].forEach(el => {
+      el.addEventListener("change", saveCfg);
+    });
+
+    testConnBtn.addEventListener("click", async () => {
+      saveCfg();
+      const endpoint = endpointInput.value.trim();
+      const model = modelInput.value.trim();
+      const apiKey = apiKeyInput.value.trim();
+
+      if (!endpoint || !model || !apiKey) {
+        statusEl.textContent = "يرجى إدخال Endpoint والنموذج ومفتاح API Key قبل الاختبار.";
+        return;
+      }
+
+      testConnBtn.disabled = true;
+      statusEl.textContent = "جارٍ اختبار الاتصال والمفتاح...";
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + apiKey
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [{ role: "user", content: "Reply with OK only." }],
+            max_tokens: 10,
+            temperature: 0
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error((data && data.error && data.error.message) || ("HTTP " + resp.status));
+        }
+        statusEl.textContent = "الاتصال والمفتاح يعملان بنجاح (" + model + ").";
+      } catch (err) {
+        statusEl.textContent = "فشل اختبار الاتصال: " + err.message;
+      } finally {
+        testConnBtn.disabled = false;
+      }
+    });
+
+    toggleAddIngBtn.addEventListener("click", () => {
+      addIngForm.classList.toggle("open");
+    });
+
+    usePresetFoodBtn.addEventListener("click", () => {
+      const idx = parseInt(presetFoodSelect.value, 10);
+      if (isNaN(idx) || !PRESET_FOODS[idx]) return;
+      const f = PRESET_FOODS[idx];
+      document.getElementById("newIcon").value = f.icon || detectFoodIcon(f.name);
+      document.getElementById("newName").value = f.name;
+      document.getElementById("newGrams").value = f.grams;
+      document.getElementById("newCarbs").value = f.carbs_per_100g;
+      document.getElementById("newFiber").value = f.fiber_per_100g;
+      document.getElementById("newSugar").value = f.sugar_per_100g;
+      document.getElementById("newGi").value = f.gi;
+    });
+
+    confirmAddIngBtn.addEventListener("click", () => {
+      const name = document.getElementById("newName").value.trim();
+      if (!name) {
+        statusEl.textContent = "اختر مكوناً من القائمة أو اكتب اسمه أولاً.";
+        return;
+      }
+      const iconVal = (document.getElementById("newIcon").value || "").trim() || detectFoodIcon(name);
+      items.push({
+        icon: iconVal,
+        name,
+        grams: parseFloat(document.getElementById("newGrams").value) || 0,
+        carbs_per_100g: parseFloat(document.getElementById("newCarbs").value) || 0,
+        fiber_per_100g: parseFloat(document.getElementById("newFiber").value) || 0,
+        sugar_per_100g: parseFloat(document.getElementById("newSugar").value) || 0,
+        gi: parseFloat(document.getElementById("newGi").value) || 0
+      });
+      document.getElementById("newName").value = "";
+      document.getElementById("newIcon").value = "🍽️";
+      presetFoodSelect.value = "";
+      addIngForm.classList.remove("open");
+      renderAll();
+    });
+
+    function stopCamera() {
+      if (streamRef) {
+        streamRef.getTracks().forEach(t => t.stop());
+        streamRef = null;
+      }
+      video.style.display = "none";
+    }
+
+    camBtn.addEventListener("click", async () => {
+      try {
+        streamRef = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = streamRef;
+        video.style.display = "block";
+        preview.style.display = "none";
+        statusEl.textContent = "الكاميرا قيد التشغيل؛ اضغط 'تحليل الصورة بالذكاء الاصطناعي' للالتقاط والتحليل.";
+        analyzeBtn.disabled = false;
+      } catch (err) {
+        statusEl.textContent = "تعذر فتح الكاميرا مباشرة؛ استخدم زر 'اختيار / تصوير صورة'.";
+      }
+    });
+
+    pickBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      stopCamera();
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentDataUrl = reader.result;
+        preview.src = currentDataUrl;
+        preview.style.display = "block";
+        analyzeBtn.disabled = false;
+        statusEl.textContent = "الصورة جاهزة للتحليل.";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function captureFromVideoIfNeeded() {
+      if (video.style.display === "block" && video.videoWidth) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext("2d").drawImage(video, 0, 0);
+        currentDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        preview.src = currentDataUrl;
+        preview.style.display = "block";
+        stopCamera();
+      }
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function formatBg(mgDlVal, unit) {
+      if (unit === "g_l") {
+        return (mgDlVal / 100).toFixed(2) + " g/L";
+      }
+      return Math.round(mgDlVal) + " mg/dL";
+    }
+
+    function formatDuration(mins) {
+      if (mins <= 0) return "0m";
+      if (mins < 60) return mins + "m";
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m === 0 ? (h + "h") : (h + "h " + m + "m");
+    }
+
+    function drawSmoothCurve(ctx, pts) {
+      if (!pts.length) return;
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (pts.length === 1) return;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i === 0 ? i : i - 1];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+        ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+      }
+    }
+
+    function getTimingSummaryText(timingRel, timingMins) {
+      if (timingRel === "with" || timingMins <= 0) return "مع الوجبة (0 دقيقة)";
+      if (timingRel === "before") return "قبل الوجبة بـ " + timingMins + " دقيقة";
+      return "بعد الوجبة بـ " + timingMins + " دقيقة";
+    }
+
+    function getParams() {
+      const unit = bgUnitSelect.value;
+      const rawInput = parseFloat(preMealBgInput.value);
+      const baseMgDl = (!isNaN(rawInput) && rawInput > 0)
+        ? (unit === "g_l" ? rawInput * 100 : rawInput)
+        : 110;
+
+      const rawA1c = parseFloat(hba1cInput.value);
+      const a1c = (!isNaN(rawA1c) && rawA1c >= 4 && rawA1c <= 16) ? rawA1c : 6.5;
+
+      const rawAge = parseFloat(ageInput.value);
+      const age = (!isNaN(rawAge) && rawAge >= 5 && rawAge <= 110) ? rawAge : 40;
+
+      const rawTarget = parseFloat(targetBgInput.value);
+      const targetMgDl = (!isNaN(rawTarget) && rawTarget > 0)
+        ? (unit === "g_l" ? rawTarget * 100 : rawTarget)
+        : 180;
+
+      const dtype = diabetesTypeSelect.value || "type2";
+      const med = getSelectedMed();
+
+      const timingRel = medTimingRelation.value || "with";
+      const rawMins = parseFloat(medTimingMins.value);
+      const timingMins = timingRel === "with" ? 0 : Math.max(0, Math.min(180, isNaN(rawMins) ? 0 : rawMins));
+
+      const rawDose = parseFloat(medDoseFactor.value);
+      const dosePct = Math.max(0, Math.min(300, isNaN(rawDose) ? 100 : rawDose));
+      const doseRatio = dosePct / 100;
+      const isExcessDose = med.id !== "none" && dosePct > 110;
+
+      const effectiveDoseStrength = doseRatio <= 1
+        ? doseRatio
+        : (1 + (doseRatio - 1) * 0.35);
+
+      let timingPeakFactor = 1.0;
+      let timingOnsetDelayMin = 0;
+      if (med.id !== "none" && timingMins > 0) {
+        if (timingRel === "before") {
+          timingPeakFactor = Math.max(0.82, 1 - Math.min(0.18, (timingMins / 45) * 0.18));
+          timingOnsetDelayMin = -Math.min(15, timingMins * 0.4);
+        } else if (timingRel === "after") {
+          timingPeakFactor = Math.min(1.22, 1 + Math.min(0.22, (timingMins / 45) * 0.22));
+          timingOnsetDelayMin = Math.min(35, timingMins * 0.85);
+        }
+      }
+
+      const reductionFrac = (1 - med.peakMult) * effectiveDoseStrength * timingPeakFactor;
+      const adjustedDrugPeakMult = Math.max(0.35, 1 - reductionFrac);
+
+      const normalBaseMgDl = 95;
+      const typePeakMult = dtype === "type1" ? 1.18 : 1.0;
+      const typeTauAdd = dtype === "type1" ? 16 : 0;
+      const a1cMultiplier = Math.max(0.8, Math.min(1.75, 1 + (a1c - 6.0) * 0.13));
+      const ageFactor = 1 + Math.max(-0.1, Math.min(0.28, (age - 35) * 0.004));
+      const baseTau = Math.max(45, Math.min(155, (68 + typeTauAdd) + (a1c - 6.0) * 11 + Math.max(0, age - 40) * 0.4));
+      const peakTimeMin = lastTotals.avgGi >= 65 ? 45 : (lastTotals.avgGi >= 45 ? 60 : 75);
+
+      return {
+        unit,
+        baseMgDl,
+        normalBaseMgDl,
+        a1c,
+        age,
+        targetMgDl,
+        dtype,
+        med,
+        timingRel,
+        timingMins,
+        timingLabel: getTimingSummaryText(timingRel, timingMins),
+        timingOnsetDelayMin,
+        dosePct,
+        doseRatio,
+        effectiveDoseStrength,
+        isExcessDose,
+        peakTimeMin,
+        noDrugTau: baseTau,
+        drugTau: Math.max(28, baseTau * (med.id === "none" ? 1 : med.tauMult * (doseRatio > 1 ? 0.92 : 1))),
+        noDrugRiseCoeff: 3.1 * typePeakMult * a1cMultiplier * ageFactor,
+        drugRiseCoeff: 3.1 * typePeakMult * a1cMultiplier * ageFactor * adjustedDrugPeakMult
+      };
+    }
+
+    function evalSeriesAtTime(t, baseMgDl, riseMgDl, peakTimeMin, decayTau, floorVal = 55, capVal = 450) {
+      if (t <= 0 || riseMgDl <= 0.1) return baseMgDl;
+      const riseFactor = Math.min(1, t / peakTimeMin);
+      const shapedRise = Math.pow(riseFactor, 1.35);
+      const decayFactor = t <= peakTimeMin
+        ? shapedRise
+        : Math.exp(-((t - peakTimeMin) / decayTau)) * shapedRise;
+      return Math.min(capVal, Math.max(floorVal, baseMgDl + riseMgDl * decayFactor));
+    }
+
+    function evalNoDrugAtTime(t, p, loadObj) {
+      const effectiveLoad = loadObj.gl + loadObj.sugar * 0.35 + loadObj.netCarbs * 0.12;
+      const riseMgDl = Math.min(280, effectiveLoad * p.noDrugRiseCoeff);
+      return evalSeriesAtTime(t, p.baseMgDl, riseMgDl, p.peakTimeMin, p.noDrugTau, 55, 450);
+    }
+
+    function evalDrugAtTime(t, p, loadObj) {
+      const effectiveLoad = loadObj.gl + loadObj.sugar * 0.35 + loadObj.netCarbs * 0.12;
+      const riseMgDl = Math.min(280, effectiveLoad * p.drugRiseCoeff);
+      const shiftedPeakTime = Math.max(25, p.peakTimeMin + p.timingOnsetDelayMin);
+      const baseCurve = evalSeriesAtTime(t, p.baseMgDl, riseMgDl, shiftedPeakTime, p.drugTau, 60, 450);
+
+      if (p.med.id !== "none" && p.doseRatio > 0 && t > shiftedPeakTime && p.baseMgDl > 100) {
+        const extraDrop = Math.min(28, ((t - shiftedPeakTime) / 90) * (p.med.insulinBoost * 18 * p.effectiveDoseStrength));
+        const minFloor = p.isExcessDose ? 62 : 70;
+        return Math.max(minFloor, baseCurve - extraDrop);
+      }
+      return baseCurve;
+    }
+
+    function evalNormalAtTime(t, p, loadObj) {
+      const effectiveLoad = loadObj.gl + loadObj.sugar * 0.35 + loadObj.netCarbs * 0.12;
+      const normalAgeFactor = 1 + Math.max(-0.05, Math.min(0.15, (p.age - 35) * 0.002));
+      const riseMgDl = Math.min(40, effectiveLoad * 0.55 * normalAgeFactor);
+      const nPeak = Math.max(30, p.peakTimeMin - 15);
+      const nTau = Math.max(25, Math.min(45, 30 + Math.max(0, p.age - 40) * 0.15));
+      return evalSeriesAtTime(t, p.normalBaseMgDl, riseMgDl, nPeak, nTau, 65, 138);
+    }
+
+    function estimateInsulinPct(t, bgNoDrug, bgDrug, p) {
+      const mealStimulus = Math.max(0, (bgNoDrug - p.baseMgDl) * 0.65);
+      const doseMult = p.med.id === "none" ? 0 : p.doseRatio;
+      const typeCapacity = p.dtype === "type1"
+        ? (p.med.id === "rapid_insulin" ? 95 * doseMult : (p.med.id === "basal_insulin" ? 55 * doseMult : 22))
+        : (85 + p.med.insulinBoost * 95 * doseMult);
+
+      const timeShift = p.timingRel === "after" ? p.timingMins * 0.5 : (p.timingRel === "before" ? -p.timingMins * 0.3 : 0);
+      const effT = Math.max(0, t - timeShift);
+      const timeEnvelope = effT === 0 ? 0.35 : Math.sin(Math.min(1, effT / 120) * Math.PI * 0.85 + 0.15);
+      const rawPct = 100 + mealStimulus * (typeCapacity / 100) * Math.max(0.25, timeEnvelope);
+      return Math.round(Math.max(40, Math.min(380, rawPct)));
+    }
+
+    function computeFullSeries(p, loadObj) {
+      const normalRefMgDl = Math.min(p.baseMgDl, 100);
+      const thresholdToReturn = Math.max(normalRefMgDl, p.baseMgDl * 1.04);
+
+      const effectiveLoad = loadObj.gl + loadObj.sugar * 0.35 + loadObj.netCarbs * 0.12;
+      const peakRise = Math.min(280, effectiveLoad * p.noDrugRiseCoeff);
+
+      let endMinutes = 120;
+      if (peakRise > 0.5) {
+        for (let m = p.peakTimeMin + 15; m <= 360; m += 5) {
+          const val = evalNoDrugAtTime(m, p, loadObj);
+          if (val <= thresholdToReturn) {
+            endMinutes = Math.max(120, Math.ceil(m / 15) * 15);
+            break;
+          }
+          if (m === 360) endMinutes = 360;
+        }
+      }
+
+      const stepMin = endMinutes <= 180 ? 15 : 30;
+      const times = [];
+      for (let t = 0; t <= endMinutes; t += stepMin) {
+        times.push(t);
+      }
+      if (times[times.length - 1] !== endMinutes) {
+        times.push(endMinutes);
+      }
+
+      const noDrugSeries = times.map(t => evalNoDrugAtTime(t, p, loadObj));
+      const drugSeries = times.map(t => evalDrugAtTime(t, p, loadObj));
+      const normalSeries = times.map(t => evalNormalAtTime(t, p, loadObj));
+
+      let returnMin = 0;
+      let returnedToNormal = true;
+      if (peakRise > 0.5) {
+        returnedToNormal = false;
+        for (let m = p.peakTimeMin; m <= 360; m++) {
+          if (evalNoDrugAtTime(m, p, loadObj) <= thresholdToReturn) {
+            returnMin = m;
+            returnedToNormal = true;
+            break;
+          }
+        }
+      }
+
+      return { times, noDrugSeries, drugSeries, normalSeries, endMinutes, returnMin, returnedToNormal };
+    }
+
+    function updatePointInspector(idx, times, noDrugSeries, drugSeries, normalSeries, p) {
+      if (idx === null || idx === undefined || !times[idx]) {
+        pointInspector.textContent = "انقر أو المس أي نقطة على المنحنى لعرض القراءة، تقدير الأنسولين، والفرق في تلك اللحظة.";
+        return;
+      }
+      const t = times[idx];
+      const vNoDrug = noDrugSeries[idx];
+      const vDrug = drugSeries[idx];
+      const vNorm = normalSeries[idx];
+      const insPct = estimateInsulinPct(t, vNoDrug, vDrug, p);
+      const insLevel = insPct < 90 ? "منخفض" : (insPct <= 145 ? "معتدل" : "مرتفع");
+      const diffDrugVsNoDrug = vDrug - vNoDrug;
+      const excessNote = p.isExcessDose ? " | ⚠️ جرعة مرتفعة (" + p.dosePct + "%)" : "";
+
+      pointInspector.innerHTML =
+        "📍 النقطة عند <strong>" + (t === 0 ? "0m (قبل الوجبة)" : formatDuration(t) + " (" + t + " دقيقة)") + "</strong> | التوقيت: <strong>" + escapeAttr(p.timingLabel) + "</strong>" + excessNote + "<br>" +
+        "• دون دواء: <strong>" + formatBg(vNoDrug, p.unit) + "</strong> | " +
+        "بالدواء (" + p.dosePct + "%): <strong>" + formatBg(vDrug, p.unit) + "</strong> " +
+        "(" + (diffDrugVsNoDrug <= 0 ? "<span style='color:#6ee7b7;'>أقل بـ " + formatBg(Math.abs(diffDrugVsNoDrug), p.unit) + "</span>" : "<span style='color:#fca5a5;'>+" + formatBg(diffDrugVsNoDrug, p.unit) + "</span>") + ")<br>" +
+        "• شخص طبيعي: <strong>" + formatBg(vNorm, p.unit) + "</strong> | " +
+        "تقدير الأنسولين: <strong>~" + insPct + "% (" + insLevel + ")</strong>";
+    }
+
+    function renderCurve() {
+      const p = getParams();
+      medBehaviorBox.textContent = p.med.behavior + " | التوقيت: " + p.timingLabel + " | الجرعة: " + p.dosePct + "%";
+
+      if (p.isExcessDose) {
+        doseAlertBox.classList.add("show");
+        doseAlertBox.innerHTML =
+          "⚠️ <strong>تنبيه: كمية الدواء مرتفعة (" + p.dosePct + "% مقارنة بـ 100% المرجعية)</strong>: زيادة الجرعة عن المعدل المعتاد قد ترفع احتمال هبوط سكر الدم أو الآثار الجانبية دون زيادة متناسبة في الفائدة.";
+      } else {
+        doseAlertBox.classList.remove("show");
+        doseAlertBox.textContent = "";
+      }
+
+      const sim = computeFullSeries(p, lastTotals);
+      const { times, noDrugSeries, drugSeries, normalSeries, endMinutes, returnMin, returnedToNormal } = sim;
+
+      curveBadge.textContent = "0m إلى " + formatDuration(endMinutes);
+
+      let peakVal = noDrugSeries[0];
+      let peakAt = 0;
+      let peakIdx = 0;
+      noDrugSeries.forEach((v, i) => {
+        if (v > peakVal) {
+          peakVal = v;
+          peakAt = times[i];
+          peakIdx = i;
+        }
+      });
+
+      let drugPeakVal = drugSeries[0];
+      let drugPeakAt = 0;
+      drugSeries.forEach((v, i) => {
+        if (v > drugPeakVal) {
+          drugPeakVal = v;
+          drugPeakAt = times[i];
+        }
+      });
+
+      const activeSeriesForTarget = p.med.id === "none" ? noDrugSeries : drugSeries;
+      const exceedsTarget = activeSeriesForTarget.some(v => v > p.targetMgDl);
+      const returnText = returnedToNormal
+        ? (returnMin === 0 ? "قريب من المستوى الطبيعي" : formatDuration(returnMin) + " (" + returnMin + " دقيقة)")
+        : "أكثر من 4 ساعات (+240m)";
+
+      const typeLabel = p.dtype === "type1" ? "النوع الأول" : "النوع الثاني";
+
+      curveStats.innerHTML =
+        "<strong>" + typeLabel + "</strong> | العمر: <strong>" + Math.round(p.age) + " سنة</strong> | الخزان: <strong>" + p.a1c.toFixed(1) + "%</strong> | التوقيت: <strong>" + escapeAttr(p.timingLabel) + "</strong><br>" +
+        "ذروة دون دواء (~" + peakAt + "m): <strong>" + formatBg(peakVal, p.unit) + "</strong> | " +
+        "ذروة بالدواء (~" + drugPeakAt + "m، جرعة " + p.dosePct + "%): <strong>" + formatBg(drugPeakVal, p.unit) + "</strong><br>" +
+        "العودة للمستوى الطبيعي: <strong>" + returnText + "</strong> | " +
+        "العتبة (" + formatBg(p.targetMgDl, p.unit) + "): " + (exceedsTarget ? "<span style='color:#fca5a5;'>يتجاوزها</span>" : "<span style='color:#6ee7b7;'>لا يتجاوزها</span>");
+
+      if (selectedPointIdx === null || selectedPointIdx >= times.length) {
+        selectedPointIdx = peakIdx;
+      }
+      updatePointInspector(selectedPointIdx, times, noDrugSeries, drugSeries, normalSeries, p);
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = curveCanvas.getBoundingClientRect();
+      const w = Math.max(280, rect.width || 520);
+      const h = rect.height || 235;
+      curveCanvas.width = Math.round(w * dpr);
+      curveCanvas.height = Math.round(h * dpr);
+
+      const ctx = curveCanvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 56;
+      const padR = 18;
+      const padT = 18;
+      const padB = 30;
+      const plotW = Math.max(60, w - padL - padR);
+      const plotH = Math.max(60, h - padT - padB);
+
+      const allVals = [...noDrugSeries, ...drugSeries, ...normalSeries, p.targetMgDl];
+      const minVal = Math.max(50, Math.floor((Math.min(...allVals) - 12) / 10) * 10);
+      const maxVal = Math.max(minVal + 60, Math.ceil((Math.max(...allVals) + 18) / 10) * 10);
+
+      const xForIdx = idx => padL + (idx / Math.max(1, times.length - 1)) * plotW;
+      const yForVal = val => padT + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+
+      const noDrugPts = noDrugSeries.map((val, i) => ({ x: xForIdx(i), y: yForVal(val), val }));
+      const drugPts = drugSeries.map((val, i) => ({ x: xForIdx(i), y: yForVal(val), val }));
+      const normalPts = normalSeries.map((val, i) => ({ x: xForIdx(i), y: yForVal(val), val }));
+
+      ctx.strokeStyle = "#26334d";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px Arial";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      const gridSteps = 4;
+      for (let g = 0; g <= gridSteps; g++) {
+        const v = minVal + ((maxVal - minVal) * g) / gridSteps;
+        const y = yForVal(v);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+
+        const label = p.unit === "g_l" ? (v / 100).toFixed(2) : String(Math.round(v));
+        ctx.fillText(label, padL - 7, y);
+      }
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const labelStep = times.length > 10 ? 2 : 1;
+      times.forEach((t, i) => {
+        if (i % labelStep !== 0 && i !== times.length - 1) return;
+        const x = xForIdx(i);
+        ctx.fillText(t === 0 ? "0m" : formatDuration(t), x, h - padB + 8);
+      });
+
+      if (p.targetMgDl >= minVal && p.targetMgDl <= maxVal) {
+        const ty = yForVal(p.targetMgDl);
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(padL, ty);
+        ctx.lineTo(w - padR, ty);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      grad.addColorStop(0, "rgba(52, 211, 153, 0.24)");
+      grad.addColorStop(1, "rgba(52, 211, 153, 0.02)");
+
+      ctx.beginPath();
+      drawSmoothCurve(ctx, drugPts);
+      ctx.lineTo(drugPts[drugPts.length - 1].x, padT + plotH);
+      ctx.lineTo(drugPts[0].x, padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      drawSmoothCurve(ctx, normalPts);
+      ctx.strokeStyle = "#a78bfa";
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.beginPath();
+      drawSmoothCurve(ctx, noDrugPts);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      drawSmoothCurve(ctx, drugPts);
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      plottedNodes = [];
+      for (let i = 0; i < times.length; i++) {
+        const pNo = noDrugPts[i];
+        const pDr = drugPts[i];
+        const isSel = i === selectedPointIdx;
+
+        ctx.beginPath();
+        ctx.arc(pNo.x, pNo.y, isSel ? 5.5 : 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = pNo.val > p.targetMgDl ? "#f87171" : "#38bdf8";
+        ctx.fill();
+        ctx.strokeStyle = isSel ? "#ffffff" : "#0f172a";
+        ctx.lineWidth = isSel ? 2 : 1.3;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(pDr.x, pDr.y, isSel ? 5.5 : 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#34d399";
+        ctx.fill();
+        ctx.strokeStyle = isSel ? "#ffffff" : "#0f172a";
+        ctx.lineWidth = isSel ? 2 : 1.3;
+        ctx.stroke();
+
+        plottedNodes.push({
+          idx: i,
+          x: pDr.x,
+          yNo: pNo.y,
+          yDr: pDr.y,
+          times,
+          noDrugSeries,
+          drugSeries,
+          normalSeries,
+          p
+        });
+      }
+
+      ctx.restore();
+    }
+
+    curveCanvas.addEventListener("click", (ev) => {
+      if (!plottedNodes.length) return;
+      const rect = curveCanvas.getBoundingClientRect();
+      const clickX = ev.clientX - rect.left;
+      const clickY = ev.clientY - rect.top;
+
+      let best = plottedNodes[0];
+      let bestDist = Infinity;
+
+      plottedNodes.forEach(node => {
+        const dy = Math.min(Math.abs(clickY - node.yNo), Math.abs(clickY - node.yDr));
+        const dist = Math.hypot(clickX - node.x, dy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = node;
+        }
+      });
+
+      selectedPointIdx = best.idx;
+      updatePointInspector(best.idx, best.times, best.noDrugSeries, best.drugSeries, best.normalSeries, best.p);
+      renderCurve();
+    });
+
+    fitTargetBtn.addEventListener("click", () => {
+      if (!items.length) {
+        statusEl.textContent = "أضف أو حلّل مكوناً أولاً لحساب الكمية المناسبة.";
+        return;
+      }
+      saveBgCfg();
+      const p = getParams();
+      const maxAllowedRise = p.targetMgDl - p.baseMgDl;
+
+      if (maxAllowedRise <= 0) {
+        statusEl.textContent = "قياس السكر قبل الأكل يساوي أو يتجاوز العتبة المحددة (" + formatBg(p.targetMgDl, p.unit) + ").";
+        return;
+      }
+
+      const activeCoeff = p.med.id === "none" ? p.noDrugRiseCoeff : p.drugRiseCoeff;
+      const effectiveLoad = lastTotals.gl + lastTotals.sugar * 0.35 + lastTotals.netCarbs * 0.12;
+      const currentRise = Math.min(280, effectiveLoad * activeCoeff);
+
+      if (currentRise <= maxAllowedRise) {
+        statusEl.textContent = "الكمية الحالية لا تتجاوز العتبة المحددة (" + formatBg(p.targetMgDl, p.unit) + ").";
+        return;
+      }
+
+      const rawScale = maxAllowedRise / Math.max(0.1, currentRise);
+      const scale = Math.max(0.05, Math.min(1, rawScale * 0.96));
+
+      items = items.map(it => ({
+        ...it,
+        grams: Math.max(0, Math.round((Number(it.grams) || 0) * scale))
+      }));
+
+      editingIndex = null;
+      renderAll();
+      statusEl.textContent = "تم تعديل الكميات بنسبة ~" + Math.round(scale * 100) + "% لكي لا تتجاوز الذروة " + formatBg(p.targetMgDl, p.unit) + ".";
+    });
+
+    function renderAll() {
+      itemsBox.innerHTML = "";
+      let totalGL = 0;
+      let totalSugar = 0;
+      let totalNetCarbs = 0;
+      let weightedGiSum = 0;
+
+      items.forEach((it, idx) => {
+        const icon = (it.icon && String(it.icon).trim()) || detectFoodIcon(it.name);
+        const grams = Number(it.grams) || 0;
+        const ratio = grams / 100;
+        const netCarbs = Math.max(0, ((Number(it.carbs_per_100g) || 0) - (Number(it.fiber_per_100g) || 0)) * ratio);
+        const sugar = (Number(it.sugar_per_100g) || 0) * ratio;
+        const gi = Number(it.gi) || 0;
+        const gl = (gi * netCarbs) / 100;
+
+        totalNetCarbs += netCarbs;
+        totalSugar += sugar;
+        totalGL += gl;
+        weightedGiSum += gi * netCarbs;
+
+        const isEditing = editingIndex === idx;
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML =
+          "<div class='item-top'>" +
+            "<div class='item-title'>" +
+              "<span class='food-badge'>" + escapeAttr(icon) + "</span>" +
+              "<div><strong>" + escapeAttr(it.name) + "</strong><br><small>GI: " + gi + " | GL: " + gl.toFixed(1) + " | سكر: " + sugar.toFixed(1) + "g | كربوهيدرات: " + (Number(it.carbs_per_100g) || 0) + "%</small></div>" +
+            "</div>" +
+            "<div class='item-actions'>" +
+              "<input type='number' class='g-inp' value='" + grams + "' min='0' step='10' onchange='changeGrams(" + idx + ", this.value)' />g" +
+              "<button type='button' class='mini-btn' style='background:#475569;' onclick='toggleEdit(" + idx + ")'>" + (isEditing ? "إغلاق" : "✏️ تعديل") + "</button>" +
+              "<button type='button' class='mini-btn' style='background:#dc2626;' onclick='delItem(" + idx + ")'>✕</button>" +
+            "</div>" +
+          "</div>" +
+          "<div class='edit-box " + (isEditing ? "open" : "") + "'>" +
+            "<div class='row' style='margin-bottom:4px;'>" +
+              "<div class='col' style='max-width:85px;'><label>رمز:</label><input type='text' id='ed_icon_" + idx + "' value=\"" + escapeAttr(icon) + "\" style='text-align:center;' /></div>" +
+              "<div class='col'><label>الاسم:</label><input type='text' id='ed_name_" + idx + "' value=\"" + escapeAttr(it.name) + "\" /></div>" +
+            "</div>" +
+            "<div class='grid-3'>" +
+              "<div><label>الكمية (g):</label><input type='number' id='ed_grams_" + idx + "' value='" + grams + "' min='0' step='10' /></div>" +
+              "<div><label>كربوهيدرات/100g:</label><input type='number' id='ed_carbs_" + idx + "' value='" + (Number(it.carbs_per_100g) || 0) + "' min='0' step='0.5' /></div>" +
+              "<div><label>ألياف/100g:</label><input type='number' id='ed_fiber_" + idx + "' value='" + (Number(it.fiber_per_100g) || 0) + "' min='0' step='0.5' /></div>" +
+            "</div>" +
+            "<div class='row' style='margin-bottom:0; align-items:flex-end;'>" +
+              "<div class='col'><label>سكر/100g:</label><input type='number' id='ed_sugar_" + idx + "' value='" + (Number(it.sugar_per_100g) || 0) + "' min='0' step='0.5' style='margin-bottom:0;' /></div>" +
+              "<div class='col'><label>GI (0-100):</label><input type='number' id='ed_gi_" + idx + "' value='" + gi + "' min='0' max='100' step='1' style='margin-bottom:0;' /></div>" +
+              "<button type='button' class='mini-btn' style='background:#059669;' onclick='applyEdit(" + idx + ")'>تطبيق التعديل</button>" +
+            "</div>" +
+          "</div>";
+        itemsBox.appendChild(row);
+      });
+
+      const avgGi = totalNetCarbs > 0 ? weightedGiSum / totalNetCarbs : 0;
+      lastTotals = { gl: totalGL, sugar: totalSugar, netCarbs: totalNetCarbs, avgGi };
+
+      let verdict = "مناسب نسبياً لمرضى السكري (حمل جلايسيمي منخفض)";
+      let cls = "result ok";
+      if (totalGL >= 20) {
+        verdict = "يرفع سكر الدم بسرعة (حمل جلايسيمي مرتفع)";
+        cls = "result bad";
+      } else if (totalGL > 10) {
+        verdict = "يُستهلك باعتدال وحذر (حمل جلايسيمي متوسط)";
+        cls = "result mid";
+      }
+
+      summaryBox.className = cls;
+      summaryBox.innerHTML =
+        "الحمل الجلايسيمي (GL): " + totalGL.toFixed(1) +
+        " | السكر: " + totalSugar.toFixed(1) + "g" +
+        " | الكربوهيدرات الصافية: " + totalNetCarbs.toFixed(1) + "g" +
+        "<div>التقييم: " + verdict + "</div>";
+
+      renderCurve();
+    }
+
+    window.changeGrams = function(idx, val) {
+      const g = parseFloat(val);
+      if (!isNaN(g) && g >= 0 && items[idx]) {
+        items[idx].grams = g;
+        renderAll();
+      }
     };
 
-    function getBaseDisplayName(baseType) {
-        if (baseType === 'white') return t('comp.baseWhite');
-        if (baseType === 'pastel') return t('comp.basePastel');
-        return t('comp.baseClear');
-    }
-
-    function calculateFormula() {
-        const targetR = parseInt(rInput.value);
-        const targetG = parseInt(gInput.value);
-        const targetB = parseInt(bInput.value);
-        const totalWeight = parseFloat(totalWeightInput.value);
-        const baseType = baseSelect.value;
-        if (isNaN(totalWeight) || totalWeight <= 0) return;
-
-        let baseR, baseG, baseB;
-        if (baseType === 'white') { baseR = 250; baseG = 250; baseB = 250; }
-        else if (baseType === 'pastel') { baseR = 230; baseG = 230; baseB = 230; }
-        else { baseR = 200; baseG = 200; baseB = 200; }
-
-        const targetHsl = rgbToHsl(targetR, targetG, targetB);
-        let mix = { white: 0, black: 0, red: 0, yellow: 0, blue: 0 };
-        if (targetHsl.l > 80) mix.white = (targetHsl.l - 80) * 0.02; 
-        else if (targetHsl.l < 20) mix.black = (20 - targetHsl.l) * 0.015;
-        const h = targetHsl.h;
-        const s = targetHsl.s / 100;
-        let colorStrength = s * 0.8;
-        if (h >= 330 || h < 30) {
-            mix.red = colorStrength * (1 - Math.abs(h - 0) / 30);
-            mix.yellow = colorStrength * 0.2;
-        } else if (h >= 30 && h < 90) {
-            mix.yellow = colorStrength * (1 - Math.abs(h - 60) / 30);
-            mix.red = colorStrength * 0.3;
-        } else if (h >= 90 && h < 150) {
-            mix.blue = colorStrength * 0.6;
-            mix.yellow = colorStrength * 0.6;
-        } else if (h >= 150 && h < 210) {
-            mix.blue = colorStrength * (1 - Math.abs(h - 180) / 30);
-            mix.yellow = colorStrength * 0.2;
-        } else if (h >= 210 && h < 270) {
-            mix.blue = colorStrength * (1 - Math.abs(h - 240) / 30);
-            mix.red = colorStrength * 0.1;
-        } else if (h >= 270 && h < 330) {
-            mix.blue = colorStrength * 0.6;
-            mix.red = colorStrength * 0.6;
-        }
-        if (targetHsl.l < 40 && targetHsl.s > 30) {
-            mix.black += (40 - targetHsl.l) * 0.01;
-            mix.red *= 0.8; mix.yellow *= 0.8; mix.blue *= 0.8;
-        }
-        let sumMix = mix.white + mix.black + mix.red + mix.yellow + mix.blue;
-        if (sumMix === 0) sumMix = 1;
-        let maxColorantPercent = 0.15;
-        if (baseType === 'pastel') maxColorantPercent = 0.20;
-        if (baseType === 'clear') maxColorantPercent = 0.30;
-        let totalColorantWeight = totalWeight * (sumMix / (sumMix + 5)) * maxColorantPercent; 
-        let weights = {};
-        for (let key in mix) weights[key] = (mix[key] / sumMix) * totalColorantWeight;
-        let actualBaseWeight = totalWeight - totalColorantWeight;
-        let resR = (baseR * actualBaseWeight) + (COLORANTS.white.r * weights.white) + (COLORANTS.black.r * weights.black) + 
-                   (COLORANTS.red.r * weights.red) + (COLORANTS.yellow.r * weights.yellow) + (COLORANTS.blue.r * weights.blue);
-        let resG = (baseG * actualBaseWeight) + (COLORANTS.white.g * weights.white) + (COLORANTS.black.g * weights.black) + 
-                   (COLORANTS.red.g * weights.red) + (COLORANTS.yellow.g * weights.yellow) + (COLORANTS.blue.g * weights.blue);
-        let resB = (baseB * actualBaseWeight) + (COLORANTS.white.b * weights.white) + (COLORANTS.black.b * weights.black) + 
-                   (COLORANTS.red.b * weights.red) + (COLORANTS.yellow.b * weights.yellow) + (COLORANTS.blue.b * weights.blue);
-        resR = Math.max(0, Math.min(255, Math.round(resR / totalWeight)));
-        resG = Math.max(0, Math.min(255, Math.round(resG / totalWeight)));
-        resB = Math.max(0, Math.min(255, Math.round(resB / totalWeight)));
-        renderResults(weights, actualBaseWeight, totalWeight, resR, resG, resB, baseType);
-    }
-
-    function renderResults(weights, baseWeight, totalWeight, resR, resG, resB, baseType) {
-        const resHex = rgbToHex(resR, resG, resB);
-        swatchResult.style.backgroundColor = resHex;
-        resultHexText.textContent = resHex;
-        resultRgbText.textContent = `RGB: ${resR}, ${resG}, ${resB}`;
-        const totalColorantWeight = totalWeight - baseWeight;
-        summaryBaseWeight.textContent = `${baseWeight.toFixed(1)} g`;
-        summaryColorantWeight.textContent = `${totalColorantWeight.toFixed(1)} g`;
-        summaryTotalWeight.textContent = `${totalWeight.toFixed(1)} g`;
-        ratioBar.innerHTML = '';
-        const basePercent = (baseWeight / totalWeight) * 100;
-        let ratioHtml = `<div class="ratio-segment" style="width:${basePercent}%; background:#333;" data-label="Base (${basePercent.toFixed(1)}%)"></div>`;
-        recipeList.innerHTML = '';
-        const rows = [
-            { name: getBaseDisplayName(baseType), weight: baseWeight, color: '#444', isBase: true },
-            { name: t('comp.white'), weight: weights.white, color: '#ffffff' },
-            { name: t('comp.black'), weight: weights.black, color: '#222222' },
-            { name: t('comp.red'), weight: weights.red, color: '#cc1414' },
-            { name: t('comp.yellow'), weight: weights.yellow, color: '#dcdc14' },
-            { name: t('comp.blue'), weight: weights.blue, color: '#1432c8' }
-        ];
-        let visibleCount = 0;
-        let sumCheck = 0;
-        rows.forEach(row => {
-            if (row.weight < 0.05 && !row.isBase) return;
-            visibleCount++;
-            sumCheck += row.weight;
-            const percent = (row.weight / totalWeight) * 100;
-            if (!row.isBase) {
-                ratioHtml += `<div class="ratio-segment" style="width:${percent}%; background:${row.color};" data-label="${row.name} (${percent.toFixed(1)}%)"></div>`;
-            }
-            const rowEl = document.createElement('div');
-            rowEl.className = 'recipe-row' + (row.isBase ? ' is-base' : '');
-            rowEl.innerHTML = `
-                <div class="recipe-row-left">
-                    <div class="recipe-dot" style="background:${row.color};"></div>
-                    <div class="recipe-names">
-                        <span class="recipe-name">${row.name}</span>
-                        <span class="recipe-percent">${percent.toFixed(1)}%</span>
-                    </div>
-                </div>
-                <div class="recipe-weight">${row.weight.toFixed(1)}<span class="unit">g</span></div>
-            `;
-            recipeList.appendChild(rowEl);
-        });
-        ratioBar.innerHTML = ratioHtml;
-        totalMixWeight.innerHTML = `${sumCheck.toFixed(1)}<span class="unit">g</span>`;
-        recipeTotal.style.display = 'flex';
-        recipeRowCount.textContent = visibleCount === 1 ? t('recipe.countOne', {n: visibleCount}) : t('recipe.count', {n: visibleCount});
-        totalWeightDisplay.textContent = `${sumCheck.toFixed(2)} g`;
-        basePercentText.textContent = t('basePercent', {v: basePercent.toFixed(1)});
-        if (currentLang === 'ar') {
-            recipeList.querySelectorAll('.recipe-names').forEach(el => el.setAttribute('dir', 'rtl'));
-        }
-    }
-
-    // === LANGUAGE SWITCH ===
-    const langBtn = document.getElementById('langBtn');
-    const langDropdown = document.getElementById('langDropdown');
-    langBtn.addEventListener('click', (e) => { e.stopPropagation(); langDropdown.classList.toggle('show'); });
-    document.addEventListener('click', () => langDropdown.classList.remove('show'));
-
-    function setLanguage(lang) {
-        if (lang === currentLang) { langDropdown.classList.remove('show'); return; }
-        currentLang = lang;
-        localStorage.setItem('protint_lang', lang);
-        langDropdown.classList.remove('show');
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            const translation = t(key);
-            if (translation.includes('<')) el.innerHTML = translation;
-            else el.textContent = translation;
-        });
-        document.getElementById('disclaimerFooter').innerHTML = t('footer.disclaimer');
-        document.getElementById('currentLangLabel').textContent = currentLang.toUpperCase();
-        document.querySelectorAll('.lang-option').forEach(opt => {
-            opt.classList.toggle('active', opt.dataset.lang === currentLang);
-        });
-        if (presetsContainer.dataset.extracted === 'true') {
-            presetSourceLabel.textContent = t('presets.extracted');
-            presetSourceLabel.style.color = 'var(--success)';
-        } else {
-            presetSourceLabel.textContent = t('presets.default');
-            presetSourceLabel.style.color = 'var(--text-muted)';
-        }
-        const textContainers = document.querySelectorAll(
-            '.panel-title, .mix-summary, .mix-summary-item, .viz-header, .viz-toolbar, ' +
-            '.viz-sliders, .viz-options, .batch-control label, .base-control label, ' +
-            '.advanced-toggle summary, .ratio-header, .recipe-heading, .recipe-names, ' +
-            '.disclaimer-footer, .swatch-box'
-        );
-        if (currentLang === 'ar') {
-            document.documentElement.setAttribute('dir', 'rtl');
-            textContainers.forEach(el => el.setAttribute('dir', 'rtl'));
-        } else {
-            document.documentElement.setAttribute('dir', 'ltr');
-            textContainers.forEach(el => el.removeAttribute('dir'));
-        }
-        calculateFormula();
-        void document.body.offsetHeight;
-        requestAnimationFrame(() => calculateFormula());
-    }
-
-    document.querySelectorAll('.lang-option').forEach(opt => {
-        opt.addEventListener('click', (e) => {
-            e.stopPropagation();
-            setLanguage(opt.dataset.lang);
-        });
-    });
-
-    copyBtn.addEventListener('click', () => {
-        let text = `PAINT FORMULA - Target: ${hexInput.value}\nTotal Batch: ${totalWeightInput.value} g\n-------------------------\n`;
-        const rows = recipeList.querySelectorAll('.recipe-row');
-        rows.forEach(row => {
-            const name = row.querySelector('.recipe-name').textContent;
-            const percent = row.querySelector('.recipe-percent').textContent;
-            const weight = row.querySelector('.recipe-weight').textContent;
-            text += `${name.padEnd(25)} | ${percent.padEnd(8)} | ${weight}\n`;
-        });
-        const totalText = totalMixWeight.textContent;
-        text += `-------------------------\nTOTAL MIX: ${totalText}`;
-        navigator.clipboard.writeText(text).then(() => {
-            copyBtn.classList.add('copied');
-            const originalText = copyBtn.innerHTML;
-            copyBtn.innerHTML = t('copied');
-            setTimeout(() => {
-                copyBtn.classList.remove('copied');
-                copyBtn.innerHTML = originalText;
-            }, 2000);
-        });
-    });
-
-    window.addEventListener('resize', () => {
-        if (sceneCanvas.width > 0) fitScene();
-    });
-
-    calcBtn.addEventListener('click', calculateFormula);
-    
-    // === INIT ===
-    window.onload = () => {
-        const savedLang = localStorage.getItem('protint_lang') || 'en';
-        currentLang = savedLang;
-        document.querySelectorAll('.lang-option').forEach(opt => {
-            opt.classList.toggle('active', opt.dataset.lang === currentLang);
-        });
-        renderPresets(DEFAULT_PRESETS, false);
-        updateUIFromHex('#8A5A3A');
-        setLanguage(currentLang);
-        setMode('paint');
-        applyTransform();
-        vizSaveBtn.disabled = true;
-        updateUndoRedoButtons();
+    window.toggleEdit = function(idx) {
+      editingIndex = editingIndex === idx ? null : idx;
+      renderAll();
     };
-</script>
+
+    window.applyEdit = function(idx) {
+      if (!items[idx]) return;
+      const nameVal = document.getElementById("ed_name_" + idx).value.trim() || items[idx].name;
+      const iconVal = (document.getElementById("ed_icon_" + idx).value || "").trim() || detectFoodIcon(nameVal);
+      items[idx] = {
+        ...items[idx],
+        icon: iconVal,
+        name: nameVal,
+        grams: parseFloat(document.getElementById("ed_grams_" + idx).value) || 0,
+        carbs_per_100g: parseFloat(document.getElementById("ed_carbs_" + idx).value) || 0,
+        fiber_per_100g: parseFloat(document.getElementById("ed_fiber_" + idx).value) || 0,
+        sugar_per_100g: parseFloat(document.getElementById("ed_sugar_" + idx).value) || 0,
+        gi: parseFloat(document.getElementById("ed_gi_" + idx).value) || 0
+      };
+      editingIndex = null;
+      renderAll();
+    };
+
+    window.delItem = function(idx) {
+      if (editingIndex === idx) editingIndex = null;
+      items.splice(idx, 1);
+      renderAll();
+    };
+
+    analyzeBtn.addEventListener("click", async () => {
+      saveCfg();
+      saveBgCfg();
+      const endpoint = endpointInput.value.trim();
+      const model = modelInput.value.trim();
+      const apiKey = apiKeyInput.value.trim();
+
+      if (!endpoint || !model || !apiKey) {
+        settingsPanel.classList.add("open");
+        statusEl.textContent = "يرجى إدخال Endpoint والنموذج ومفتاح API Key من الإعدادات أولاً.";
+        return;
+      }
+
+      captureFromVideoIfNeeded();
+      if (!currentDataUrl) {
+        statusEl.textContent = "اختر أو صوّر قائمة طعام أو طبقاً أولاً.";
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      editingIndex = null;
+      statusEl.textContent = "جارٍ إرسال الصورة إلى النموذج وحساب القيم...";
+      aiAdvice.textContent = "";
+
+      const prompt = `
+أنت مساعد تغذية متخصص في مرض السكري. انظر إلى هذه الصورة (قائمة طعام Menu أو طبق أكل).
+استخرج المكونات أو الأطباق الموجودة وقدّر وزن كل واحد بالغرام، ثم أعط لكل مكون قيمته لكل 100 غرام:
+- carbs_per_100g
+- fiber_per_100g
+- sugar_per_100g
+- gi (من 0 إلى 100)
+- grams
+
+أجب بصيغة JSON فقط بدون markdown:
+{
+  "items": [
+    { "name": "اسم المكون", "grams": 100, "carbs_per_100g": 30, "fiber_per_100g": 2, "sugar_per_100g": 3, "gi": 60 }
+  ],
+  "diabetes_note": "ملاحظة مختصرة بالعربية حول تأثير الوجبة على الغليكوز"
+}
+`;
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + apiKey
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [{
+              role: "user",
+              content: [
+                { type: "text", text: prompt },
+                { type: "image_url", image_url: { url: currentDataUrl } }
+              ]
+            }],
+            temperature: 0.2
+          })
+        });
+
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error((data && data.error && data.error.message) || ("HTTP " + resp.status));
+        }
+
+        const rawText = data.choices?.[0]?.message?.content || "";
+        const cleaned = rawText.replace(/```json|```/gi, "").trim();
+        const parsed = JSON.parse(cleaned);
+
+        items = (Array.isArray(parsed.items) ? parsed.items : []).map(it => ({
+          ...it,
+          icon: detectFoodIcon(it.name)
+        }));
+        renderAll();
+        if (parsed.diabetes_note) {
+          aiAdvice.textContent = "ملاحظة النموذج: " + parsed.diabetes_note + " (تقدير استرشادي ولا يغني عن قياس السكر أو استشارة الطبيب أو الصيدلي).";
+        }
+        statusEl.textContent = "تم التحليل بنجاح (" + items.length + " مكون/أطباق).";
+      } catch (err) {
+        statusEl.textContent = "حدث خطأ: " + err.message;
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+    });
+
+    function handleViewportChange() {
+      updateDeviceAndOrientationBadge();
+      renderCurve();
+    }
+
+    window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("orientationchange", () => {
+      setTimeout(handleViewportChange, 120);
+    });
+
+    populateMedSelect();
+    populatePresetSelect();
+    loadCfg();
+    loadBgCfg();
+    bgUnitSelect.dataset.prevUnit = bgUnitSelect.value;
+    updateDeviceAndOrientationBadge();
+    startDisclaimerCountdown();
+    renderCurve();
+  </script>
 </body>
 </html>
