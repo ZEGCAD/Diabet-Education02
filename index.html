@@ -129,6 +129,16 @@
     .settings-panel.open {
       display: block;
     }
+    .provider-hint {
+      font-size: 11.5px;
+      color: #93c5fd;
+      background: #17255466;
+      border: 1px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
     .bg-card {
       background: #0f172a;
       border: 1px solid #334155;
@@ -436,7 +446,6 @@
       line-height: 1.45;
     }
 
-    /* على الطابليت والبيسي: عرض جنباً إلى جنب في مستوى واحد لتفادي التمرير الطويل */
     @media (min-width: 720px) {
       body {
         padding: 12px 16px;
@@ -512,6 +521,12 @@
           <select id="presetSelect">
             <option value="openai">OpenAI (Chat Completions)</option>
             <option value="groq">Groq (OpenAI-compatible)</option>
+            <option value="openrouter">OpenRouter (Multi-model Vision)</option>
+            <option value="together">Together AI (Vision)</option>
+            <option value="fireworks">Fireworks AI (Vision)</option>
+            <option value="mistral">Mistral AI (Pixtral Vision)</option>
+            <option value="xai">xAI / Grok (Vision)</option>
+            <option value="deepseek">DeepSeek (Chat Completions)</option>
             <option value="custom">مخصص (Custom URL)</option>
           </select>
         </div>
@@ -521,11 +536,13 @@
         </div>
       </div>
 
+      <div id="providerHint" class="provider-hint"></div>
+
       <label for="endpointInput">رابط Endpoint (ينتهي بـ /chat/completions):</label>
       <input type="text" id="endpointInput" placeholder="https://api.openai.com/v1/chat/completions" />
 
-      <label for="apiKeyInput">مفتاح API Key (يُحفظ محلياً على الجهاز فقط):</label>
-      <input type="password" id="apiKeyInput" placeholder="sk-..." />
+      <label for="apiKeyInput">مفتاح API Key (يُحفظ محلياً على الجهاز فقط — اتركه أو أدخله على كل جهاز):</label>
+      <input type="password" id="apiKeyInput" placeholder="أدخل مفتاح API Key الخاص بالمزود المختار..." autocomplete="off" />
 
       <div class="row" style="margin-bottom: 0;">
         <button type="button" id="testConnBtn" class="test-btn">اختبار الاتصال</button>
@@ -595,8 +612,8 @@
 
         <div class="row">
           <button type="button" id="camBtn">فتح الكاميرا</button>
-          <button type="button" id="pickBtn" style="background:#475569;">اختيار / تصوير صورة</button>
-          <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none;" />
+          <button type="button" id="pickBtn" style="background:#475569;">اختيار ملف / صورة</button>
+          <input type="file" id="fileInput" accept="image/*" style="display:none;" />
         </div>
 
         <video id="video" autoplay playsinline></video>
@@ -665,7 +682,7 @@
 
         <div id="summaryBox" class="result ok">
           النتيجة: الحمل الجلايسيمي (GL): 0.0 | السكر: 0.0g | الكربوهيدرات الصافية: 0.0g
-          <div>التقييم: صوّر قائمة الطعام أو الطبق واضغط على "تحليل الصورة بالذكاء الاصطناعي"</div>
+          <div>التقييم: صوّر أو اختر صورة قائمة الطعام أو الطبق واضغط على "تحليل الصورة بالذكاء الاصطناعي"</div>
         </div>
       </div>
 
@@ -704,20 +721,53 @@
   </div>
 
   <script>
-    const CFG_KEY = "multi_ai_nutri_cfg_v1";
+    const CFG_KEY = "multi_ai_nutri_cfg_v2";
     const BG_KEY = "multi_ai_nutri_bg_v1";
     const PRESETS = {
       openai: {
         endpoint: "https://api.openai.com/v1/chat/completions",
-        model: "gpt-4o-mini"
+        model: "gpt-4o-mini",
+        hint: "OpenAI: يدعم الصور مباشرة. أدخل مفتاح OpenAI API Key الخاص بك فقط."
       },
       groq: {
         endpoint: "https://api.groq.com/openai/v1/chat/completions",
-        model: "meta-llama/llama-4-scout-17b-16e-instruct"
+        model: "meta-llama/llama-4-scout-17b-16e-instruct",
+        hint: "Groq: سريع جداً ويدعم الرؤية البصرية بالصور. أدخل مفتاح Groq API Key الخاص بك."
+      },
+      openrouter: {
+        endpoint: "https://openrouter.ai/api/v1/chat/completions",
+        model: "openai/gpt-4o-mini",
+        hint: "OpenRouter: بوابة متعددة النماذج تدعم الصور؛ يمكنك تغيير النموذج لأي نموذج Vision متاح في حسابك."
+      },
+      together: {
+        endpoint: "https://api.together.xyz/v1/chat/completions",
+        model: "meta-llama/Llama-3.2-11B-Vision-Instruct-Turbo",
+        hint: "Together AI: يدعم نماذج الرؤية البصرية؛ أدخل مفتاح Together API Key."
+      },
+      fireworks: {
+        endpoint: "https://api.fireworks.ai/inference/v1/chat/completions",
+        model: "accounts/fireworks/models/llama-v3p2-11b-vision-instruct",
+        hint: "Fireworks AI: يدعم نماذج Vision عبر واجهة Chat Completions."
+      },
+      mistral: {
+        endpoint: "https://api.mistral.ai/v1/chat/completions",
+        model: "pixtral-12b-2409",
+        hint: "Mistral AI: نموذج Pixtral يدعم تحليل الصور؛ أدخل مفتاح Mistral API Key."
+      },
+      xai: {
+        endpoint: "https://api.x.ai/v1/chat/completions",
+        model: "grok-2-vision-1212",
+        hint: "xAI (Grok): يدعم تحليل الصور عبر Grok Vision؛ أدخل مفتاح xAI API Key."
+      },
+      deepseek: {
+        endpoint: "https://api.deepseek.com/chat/completions",
+        model: "deepseek-chat",
+        hint: "DeepSeek: تأكد من توفر رصيد كافٍ في حسابك، علماً أن النماذج النصية الأساسية قد لا تقبل الصور مباشرة."
       },
       custom: {
         endpoint: "",
-        model: ""
+        model: "",
+        hint: "مخصص (Custom URL): اكتب رابط Endpoint الكامل (ينتهي بـ /chat/completions) واسم النموذج يدوياً."
       }
     };
 
@@ -891,6 +941,7 @@
     const settingsPanel = document.getElementById("settingsPanel");
     const presetSelect = document.getElementById("presetSelect");
     const modelInput = document.getElementById("modelInput");
+    const providerHint = document.getElementById("providerHint");
     const endpointInput = document.getElementById("endpointInput");
     const apiKeyInput = document.getElementById("apiKeyInput");
     const testConnBtn = document.getElementById("testConnBtn");
@@ -940,6 +991,11 @@
     let plottedNodes = [];
     let disclaimerRemainingSec = 20;
     let disclaimerIntervalId = null;
+
+    function updateProviderHint() {
+      const p = PRESETS[presetSelect.value] || PRESETS.custom;
+      providerHint.textContent = p.hint || "";
+    }
 
     function updateDeviceAndOrientationBadge() {
       const w = window.innerWidth;
@@ -1021,14 +1077,17 @@
         if (raw) {
           const c = JSON.parse(raw);
           if (c.preset && PRESETS[c.preset]) presetSelect.value = c.preset;
-          endpointInput.value = c.endpoint || PRESETS[presetSelect.value].endpoint;
-          modelInput.value = c.model || PRESETS[presetSelect.value].model;
+          endpointInput.value = (c.endpoint !== undefined) ? c.endpoint : PRESETS[presetSelect.value].endpoint;
+          modelInput.value = (c.model !== undefined) ? c.model : PRESETS[presetSelect.value].model;
           apiKeyInput.value = c.apiKey || "";
+          updateProviderHint();
           return;
         }
       } catch (e) {}
       endpointInput.value = PRESETS.openai.endpoint;
       modelInput.value = PRESETS.openai.model;
+      apiKeyInput.value = "";
+      updateProviderHint();
     }
 
     function saveBgCfg() {
@@ -1152,11 +1211,13 @@
         endpointInput.value = p.endpoint;
         modelInput.value = p.model;
       }
+      updateProviderHint();
       saveCfg();
     });
 
     [endpointInput, modelInput, apiKeyInput].forEach(el => {
       el.addEventListener("change", saveCfg);
+      el.addEventListener("input", saveCfg);
     });
 
     testConnBtn.addEventListener("click", async () => {
@@ -1256,11 +1317,14 @@
         statusEl.textContent = "الكاميرا قيد التشغيل؛ اضغط 'تحليل الصورة بالذكاء الاصطناعي' للالتقاط والتحليل.";
         analyzeBtn.disabled = false;
       } catch (err) {
-        statusEl.textContent = "تعذر فتح الكاميرا مباشرة؛ استخدم زر 'اختيار / تصوير صورة'.";
+        statusEl.textContent = "تعذر فتح الكاميرا مباشرة؛ استخدم زر 'اختيار ملف / صورة'.";
       }
     });
 
-    pickBtn.addEventListener("click", () => fileInput.click());
+    pickBtn.addEventListener("click", () => {
+      fileInput.value = "";
+      fileInput.click();
+    });
 
     fileInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
@@ -1272,7 +1336,7 @@
         preview.src = currentDataUrl;
         preview.style.display = "block";
         analyzeBtn.disabled = false;
-        statusEl.textContent = "الصورة جاهزة للتحليل.";
+        statusEl.textContent = "تم اختيار الملف (" + file.name + ") وهو جاهز للتحليل.";
       };
       reader.readAsDataURL(file);
     });
@@ -1929,7 +1993,7 @@
 
       captureFromVideoIfNeeded();
       if (!currentDataUrl) {
-        statusEl.textContent = "اختر أو صوّر قائمة طعام أو طبقاً أولاً.";
+        statusEl.textContent = "اختر ملفاً أو صوّر قائمة طعام أو طبقاً أولاً.";
         return;
       }
 
