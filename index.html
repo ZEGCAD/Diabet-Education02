@@ -33,7 +33,6 @@
   --shadow:0 10px 34px rgba(0,0,0,.55);
   --pattern:none;
 }
-
 body[data-theme="islamic"]{
   --bg:#07120d; --bg2:#0c1a14; --card:#102219; --card2:#152b21;
   --border:rgba(212,175,55,.12);
@@ -61,7 +60,6 @@ body[data-theme="neon"]{
   --text:#eaf1ff; --muted:#8a9ab8;
   --pattern:none;
 }
-
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;width:100%;margin:0;padding:0;overflow-x:hidden}
 body{
@@ -109,7 +107,6 @@ header{
   display:grid;place-items:center;cursor:pointer;transition:.2s;
 }
 .fullscreen-btn:active{transform:scale(.92)}
-
 .search-row{display:flex;gap:8px}
 .search-box{
   flex:1;display:flex;align-items:center;gap:8px;
@@ -241,13 +238,46 @@ body[data-view="player"] main{
 .tag.lang{background:rgba(224,169,59,.15);color:var(--gold2);border:1px solid rgba(224,169,59,.25)}
 .tag.live{background:rgba(244,93,122,.12);color:var(--pink);border:1px solid rgba(244,93,122,.25);display:flex;align-items:center;gap:4px}
 .tag.live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 6px var(--pink)}
-.net-dot{
-  width:8px;height:8px;border-radius:50%;flex:0 0 8px;display:inline-block;
-  background:var(--gold);box-shadow:0 0 8px var(--gold);
+
+/* ===== SIGNAL INDICATOR (Green / Red / Checking) ===== */
+.signal-dot{
+  width:12px;height:12px;border-radius:50%;flex:0 0 12px;display:inline-block;
+  background:#6b7280;
+  position:relative;cursor:pointer;transition:.3s;
 }
-.net-dot.ok{background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
-.net-dot.checking{background:var(--muted);animation:pulse 1.2s infinite}
-@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+.signal-dot.ok{
+  background:#22c58b;
+  box-shadow:0 0 0 3px rgba(34,197,139,.25),0 0 12px rgba(34,197,139,.9);
+}
+.signal-dot.ok::after{
+  content:'';position:absolute;inset:-5px;border-radius:50%;
+  border:2px solid rgba(34,197,139,.6);
+  animation:signalPulse 1.6s ease-out infinite;
+}
+@keyframes signalPulse{
+  0%{transform:scale(.7);opacity:.9}
+  100%{transform:scale(1.8);opacity:0}
+}
+.signal-dot.bad{
+  background:#ef4444;
+  box-shadow:0 0 0 3px rgba(239,68,68,.25),0 0 10px rgba(239,68,68,.8);
+}
+.signal-dot.checking{
+  background:#8a9aa8;
+  animation:signalChecking 1s infinite;
+}
+@keyframes signalChecking{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* Signal badge in player */
+.signal-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:800;
+  border:1px solid var(--border);background:var(--card2);
+}
+.signal-badge.ok{color:#22c58b;border-color:rgba(34,197,139,.4);background:rgba(34,197,139,.1)}
+.signal-badge.bad{color:#ef4444;border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.1)}
+.signal-badge.checking{color:var(--muted)}
+
 .heart-btn{
   width:38px;height:38px;border-radius:50%;border:1px solid var(--border);
   background:rgba(255,255,255,.02);color:var(--muted);font-size:16px;
@@ -262,6 +292,7 @@ body[data-view="player"] main{
   box-shadow:0 4px 12px rgba(34,197,139,.35);
 }
 .channel.playing .play-mini{background:linear-gradient(135deg,var(--gold),#a87a1e);color:#1a1400}
+.channel.offline{opacity:.55}
 
 /* ===== Player ===== */
 .player-card{
@@ -287,6 +318,9 @@ body[data-view="player"] main{
 .player-status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
 .player-status-pill.live .dot{background:var(--emerald);box-shadow:0 0 8px var(--emerald);animation:pulse 1.5s infinite}
 .player-status-pill.live{color:var(--emerald2);border-color:rgba(34,197,139,.3)}
+.player-status-pill.offline{color:#ef4444;border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.08)}
+.player-status-pill.offline .dot{background:#ef4444;box-shadow:0 0 8px #ef4444}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
 .player-cover{
   width:clamp(120px, 30vw, 160px);
   height:clamp(120px, 30vw, 160px);
@@ -329,7 +363,6 @@ body[data-view="player"] main{
 }
 .timeshift-head .title{color:var(--gold2);font-weight:800;display:flex;align-items:center;gap:5px}
 .timeshift-head .live-time{color:var(--emerald2);font-weight:700}
-
 .ts-buffer-row{
   display:flex;align-items:center;gap:8px;margin-bottom:12px;
   background:rgba(0,0,0,.18);border-radius:12px;padding:8px 10px;
@@ -618,9 +651,10 @@ nav.bottom{
     <button class="chip" data-cat="quran">قرآن كريم</button>
     <button class="chip" data-cat="reciter">قراء</button>
     <button class="chip" data-cat="hadith">أحاديث ودروس</button>
-    <button class="chip" data-cat="news">إخبارية</button>
-    <button class="chip" data-cat="science">علوم</button>
+    <button class="chip" data-cat="news">أخبار</button>
+    <button class="chip" data-cat="science">علوم / دروس علمية</button>
     <button class="chip" data-cat="culture">ثقافة ومعرفة</button>
+    <button class="chip" data-cat="imported">مستوردة</button>
   </div>
   <div class="filters-row" id="langFilters">
     <button class="chip gold active" data-lang="all">كل اللغات</button>
@@ -636,7 +670,7 @@ nav.bottom{
 
 <div class="status-row">
   <span>عدد القنوات المعروضة: <span class="count" id="chanCount">0</span></span>
-  <span class="safe">✓ مصفّاة من الموسيقى والغناء</span>
+  <span class="safe">🟢 جاهزة للتشغيل &nbsp;•&nbsp; 🔴 غير متاحة</span>
 </div>
 
 <main>
@@ -656,6 +690,7 @@ nav.bottom{
         <span class="tag cat">قرآن كريم</span>
         <span class="tag lang">العربية</span>
       </div>
+      <div style="margin-bottom:18px" id="playerSignalWrap"></div>
 
       <div class="timeshift-box">
         <div class="timeshift-head">
@@ -718,8 +753,9 @@ nav.bottom{
     <div class="filters-row" id="favFilters" style="margin-bottom:12px">
       <button class="chip active" data-favcat="all">الكل</button>
       <button class="chip" data-favcat="quran">قرآن كريم</button>
+      <button class="chip" data-favcat="reciter">قراء</button>
       <button class="chip" data-favcat="hadith">أحاديث ودروس</button>
-      <button class="chip" data-favcat="news">إخبارية</button>
+      <button class="chip" data-favcat="news">أخبار</button>
       <button class="chip" data-favcat="science">علوم</button>
       <button class="chip" data-favcat="culture">ثقافة ومعرفة</button>
     </div>
@@ -746,7 +782,7 @@ nav.bottom{
 
     <div class="playlist-box">
       <h3>🎵 إضافة قائمة تشغيل (M3U / M3U8 / PLS)</h3>
-      <p>ارفع ملف قائمة تشغيل أو الصق رابط/نص القائمة. سيتم <b>فلترة القائمة</b> لقبول قنوات <b>الراديو الصوتي</b> فقط باللغات <b>العربية/الفرنسية/الإنجليزية</b>، ثم <b>تصنيفها تلقائيًا</b> لتتوافق مع فلاتر صفحة القنوات (قرآن، قراء، أحاديث، إخبارية، علوم، ثقافة).</p>
+      <p>ارفع ملف قائمة تشغيل أو الصق رابط/نص القائمة. سيتم <b>فلترة القائمة</b> لقبول قنوات <b>الراديو الصوتي</b> فقط باللغات <b>العربية/الفرنسية/الإنجليزية</b>، ثم <b>تصنيفها تلقائيًا</b> لتتوافق مع فلاتر صفحة القنوات (قرآن كريم، قراء، أحاديث ودروس، أخبار، علوم/دروس علمية، ثقافة ومعرفة) مع <b>فحص الإشارة تلقائيًا</b>.</p>
       <div class="playlist-actions">
         <button class="pl-btn" id="plFileBtn">📂 رفع ملف M3U / M3U8</button>
         <input type="file" id="plFileInput" accept=".m3u,.m3u8,.pls,.txt" style="display:none">
@@ -800,9 +836,9 @@ https://stream.example.com/live.m3u8"></textarea>
 
 <script>
 /* ============================================================
-   راديو القرآن والمعرفة — الإصدار 4.1
-   - القنوات المستوردة من M3U/PLS تُصنّف تلقائيًا حسب الفلاتر
-   - فلترة راديو صوتي فقط + لغات ar/fr/en
+   راديو القرآن والمعرفة — الإصدار 4.2
+   - فلاتر مخصصة للقنوات المستوردة (قرآن، قراء، أحاديث، أخبار، علوم، ثقافة، مستوردة)
+   - مؤشر إشارة (Signal) أخضر/أحمر/رمادي لكل قناة
    ============================================================ */
 
 const CHANNELS = [
@@ -919,7 +955,7 @@ const CHANNELS = [
 
 const CAT_LABELS = {
   quran:'قرآن كريم', reciter:'قراء', hadith:'أحاديث ودروس',
-  news:'إخبارية', science:'علوم', culture:'ثقافة ومعرفة', custom:'مخصصة'
+  news:'أخبار', science:'علوم / دروس علمية', culture:'ثقافة ومعرفة', custom:'مخصصة', imported:'مستوردة'
 };
 const LANG_LABELS = {ar:'العربية', fr:'الفرنسية', en:'الإنجليزية'};
 
@@ -1045,36 +1081,74 @@ document.addEventListener('fullscreenchange', () => {
   if(btn) btn.textContent = document.fullscreenElement ? '⛌' : '⛶';
 });
 
-/* ---------------- Network check ---------------- */
+/* ============================================================
+   SIGNAL CHECK (Green = Ready, Red = Offline, Gray = Checking)
+   ============================================================ */
 async function checkNetwork(ch){
+  if(!ch || !ch.url) return;
   state.netStatus[ch.id] = 'checking';
-  updateNetDot(ch.id);
+  updateSignalUI(ch.id);
   const controller = new AbortController();
   const timer = setTimeout(()=>controller.abort(), 6000);
+  let ok = false;
   try{
-    await fetch(ch.url, {method:'GET', mode:'no-cors', signal:controller.signal, cache:'no-store'});
+    // محاولة HEAD أولاً (أسرع) ثم GET كبديل
+    try{
+      const res = await fetch(ch.url, {method:'HEAD', mode:'no-cors', signal:controller.signal, cache:'no-store'});
+      ok = true;
+    }catch{
+      // بعض الخوادم لا تدعم HEAD — نجرب GET
+      const res2 = await fetch(ch.url, {method:'GET', mode:'no-cors', signal:controller.signal, cache:'no-store'});
+      ok = true;
+    }
     clearTimeout(timer);
-    state.netStatus[ch.id] = 'ok';
-  }catch{
+  }catch(err){
     clearTimeout(timer);
-    state.netStatus[ch.id] = 'bad';
+    ok = false;
   }
-  updateNetDot(ch.id);
+  state.netStatus[ch.id] = ok ? 'ok' : 'bad';
+  updateSignalUI(ch.id);
 }
-function updateNetDot(id){
-  const dot = document.querySelector(`[data-net="${id}"]`);
-  if(!dot) return;
-  dot.classList.remove('ok','checking');
-  const s = state.netStatus[id];
-  if(s === 'ok') dot.classList.add('ok');
-  else if(s !== 'bad') dot.classList.add('checking');
-  dot.title = s === 'ok' ? 'الرابط مستجيب ✅' : 'الرابط غير مستجيب أو محجوب ⚠️';
+function updateSignalUI(id){
+  // نقاط القائمة
+  document.querySelectorAll(`[data-signal="${id}"]`).forEach(dot => {
+    dot.classList.remove('ok','bad','checking');
+    const s = state.netStatus[id] || 'checking';
+    dot.classList.add(s);
+    dot.title = s === 'ok' ? '🟢 الإشارة جيدة — القناة جاهزة للتشغيل'
+              : s === 'bad' ? '🔴 القناة غير متاحة (offline)'
+              : '⚪ جارٍ فحص الإشارة...';
+  });
+  // شارة المشغل
+  if(state.currentChannel && state.currentChannel.id === id){
+    updatePlayerSignalBadge();
+  }
+  // تعطيل/تنشيط بطاقة القناة
+  document.querySelectorAll(`[data-id="${id}"]`).forEach(card => {
+    const s = state.netStatus[id];
+    card.classList.toggle('offline', s === 'bad');
+  });
+}
+function updatePlayerSignalBadge(){
+  const wrap = $('playerSignalWrap');
+  if(!wrap) return;
+  const ch = state.currentChannel;
+  if(!ch){ wrap.innerHTML = ''; return; }
+  const s = state.netStatus[ch.id] || 'checking';
+  const label = s === 'ok' ? '🟢 الإشارة جيدة — جاهزة للتشغيل'
+              : s === 'bad' ? '🔴 القناة غير متاحة (offline)'
+              : '⚪ جارٍ فحص الإشارة...';
+  wrap.innerHTML = `<span class="signal-badge ${s}">${label}</span>`;
 }
 
 /* ---------------- Render channels ---------------- */
 function filteredChannels(){
   let list = allChannels();
-  if(state.filterCat !== 'all') list = list.filter(c => c.cat === state.filterCat);
+  if(state.filterCat === 'imported'){
+    list = state.customChannels.slice();
+  }else if(state.filterCat !== 'all'){
+    list = list.filter(c => c.cat === state.filterCat);
+  }
   if(state.filterLang !== 'all') list = list.filter(c => c.lang === state.filterLang);
   if(state.liveOnly) list = list.filter(c => c.live !== false);
   if(state.search.trim()){
@@ -1089,7 +1163,8 @@ function filteredChannels(){
 }
 function avatarHtml(ch){
   const colors = {quran:'#22c58b', reciter:'#e0a93b', hadith:'#c98a4b',
-                  news:'#4a7fb5', science:'#5b8fa8', culture:'#9a7ab5', custom:'#7a8a9a'};
+                  news:'#4a7fb5', science:'#5b8fa8', culture:'#9a7ab5',
+                  custom:'#7a8a9a', imported:'#e0a93b'};
   const color = colors[ch.cat] || '#22c58b';
   if(ch.logo){
     return `<img src="${ch.logo}" alt="" onerror="this.style.display='none';this.parentElement.querySelector('.fallback').style.display='grid'">
@@ -1108,12 +1183,15 @@ function renderChannels(){
   el.innerHTML = list.map(ch => {
     const playing = state.currentChannel?.id === ch.id && state.isPlaying;
     const fav = isFav(ch.id);
+    const sig = state.netStatus[ch.id] || 'checking';
+    const offline = sig === 'bad';
     return `
-    <div class="channel ${playing?'playing':''}" data-id="${ch.id}">
+    <div class="channel ${playing?'playing':''} ${offline?'offline':''}" data-id="${ch.id}">
       <div class="avatar">${avatarHtml(ch)}</div>
       <div class="info">
-        <div class="name">${ch.name}
-          <span class="net-dot ${state.netStatus[ch.id]==='ok'?'ok':state.netStatus[ch.id]? '':'checking'}" data-net="${ch.id}"></span>
+        <div class="name">
+          <span class="signal-dot ${sig}" data-signal="${ch.id}"></span>
+          ${ch.name}
         </div>
         <div class="tags">
           <span class="tag cat">${CAT_LABELS[ch.cat]||ch.cat}</span>
@@ -1278,7 +1356,10 @@ function playChannel(ch, autoplay=true){
     hls.loadSource(ch.url);
     hls.attachMedia(audio);
     hls.on(Hls.Events.ERROR, (evt,data)=>{
-      if(data.fatal){ state.netStatus[ch.id]='bad'; updateNetDot(ch.id); toast('⚠️ خطأ في بث HLS'); }
+      if(data.fatal){
+        state.netStatus[ch.id]='bad'; updateSignalUI(ch.id);
+        toast('⚠️ خطأ في بث HLS — القناة غير متاحة');
+      }
     });
   }else{
     audio.src = ch.url;
@@ -1289,12 +1370,14 @@ function playChannel(ch, autoplay=true){
     if(p && p.catch){
       p.then(()=>{
         state.isPlaying=true;
+        state.netStatus[ch.id] = 'ok'; updateSignalUI(ch.id);
         updatePlayerUI(); renderChannels(); updateMediaSessionState();
         startTimeshiftRecorder();
       }).catch(()=>{
         state.isPlaying=false;
+        state.netStatus[ch.id] = 'bad'; updateSignalUI(ch.id);
         updatePlayerUI();
-        toast('⚠️ تعذّر التشغيل');
+        toast('⚠️ تعذّر التشغيل — القناة غير متاحة');
       });
     }
   }
@@ -1340,8 +1423,15 @@ function updatePlayerUI(){
     ${ch.live!==false?'<span class="tag live">مباشر</span>':''}
   ` : `<span class="tag cat">قرآن كريم</span><span class="tag lang">العربية</span>`;
   const pill = $('playerStatusPill');
-  pill.classList.toggle('live', state.isPlaying);
-  $('playerStatusText').textContent = state.isPlaying ? 'يبث الآن — مباشر' : 'جاهز للتشغيل';
+  const sig = ch ? (state.netStatus[ch.id] || 'checking') : 'checking';
+  pill.classList.remove('live','offline');
+  if(state.isPlaying) pill.classList.add('live');
+  else if(sig === 'bad') pill.classList.add('offline');
+  $('playerStatusText').textContent =
+    state.isPlaying ? 'يبث الآن — مباشر'
+    : sig === 'bad' ? 'القناة غير متاحة (offline)'
+    : sig === 'ok' ? 'جاهز للتشغيل'
+    : 'جارٍ فحص الإشارة...';
   const pp = $('playPauseBtn');
   pp.textContent = state.isPlaying ? '❚❚' : '▶';
   pp.classList.toggle('pause-mode', state.isPlaying);
@@ -1349,6 +1439,7 @@ function updatePlayerUI(){
   if(state.isPlaying && ch && !ts.isPlayingHistory){
     $('liveTime').textContent = 'مباشر ' + formatTime(audio.currentTime||0);
   }
+  updatePlayerSignalBadge();
   syncVolumeUI();
 }
 function syncVolumeUI(){
@@ -1450,11 +1541,15 @@ function renderFavorites(){
   }
   el.innerHTML = `<div class="channel-list">${favs.map(ch => {
     const playing = state.currentChannel?.id === ch.id && state.isPlaying;
+    const sig = state.netStatus[ch.id] || 'checking';
     return `
-    <div class="channel ${playing?'playing':''}" data-id="${ch.id}">
+    <div class="channel ${playing?'playing':''} ${sig==='bad'?'offline':''}" data-id="${ch.id}">
       <div class="avatar">${avatarHtml(ch)}</div>
       <div class="info">
-        <div class="name">${ch.name}</div>
+        <div class="name">
+          <span class="signal-dot ${sig}" data-signal="${ch.id}"></span>
+          ${ch.name}
+        </div>
         <div class="tags">
           <span class="tag cat">${CAT_LABELS[ch.cat]||ch.cat}</span>
           <span class="tag lang">${LANG_LABELS[ch.lang]||ch.lang?.toUpperCase()||'AR'}</span>
@@ -1474,7 +1569,7 @@ async function searchRadioBrowser(){
   el.innerHTML = `<div class="empty"><div class="big">⏳</div><div class="title">جارٍ البحث...</div></div>`;
   try{
     const res = await fetch(`https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(q)}&limit=20&hidebroken=true`, {
-      headers:{'User-Agent':'QuranRadioApp/4.1'}
+      headers:{'User-Agent':'QuranRadioApp/4.2'}
     });
     const data = await res.json();
     if(!data.length){
@@ -1499,7 +1594,6 @@ async function searchRadioBrowser(){
 /* ============================================================
    PLAYLIST PARSER + FILTER + AUTO-CATEGORIZATION
    ============================================================ */
-
 function isAudioRadioUrl(url, name, extras){
   const u = (url || '').toLowerCase();
   const n = (name || '').toLowerCase();
@@ -1555,34 +1649,33 @@ function detectLanguage(name, url, extras){
   return 'other';
 }
 
-/* تصنيف تلقائي للقناة حسب الاسم/الوصف/الرابط ليتوافق مع فلاتر القائمة */
+/* تصنيف تلقائي: quran / reciter / hadith / news / science / culture */
 function detectCategory(name, url, extras){
   const n = (name || '').toLowerCase();
   const u = (url || '').toLowerCase();
   const ex = (extras || '').toLowerCase();
   const all = n + ' ' + u + ' ' + ex;
 
+  // أحاديث ودروس علمية
+  if(/\b(hadith|sunnah|sunna|sira|seerah|tafsir|tafseer|fiqh|dars|lesson|lecture|khutbah|sermon|حديث|سنة|سيرة|تفسير|فقه|درس|دروس|خطبة|محاضرة|دعوة|islamic lecture|دروس علمية)\b/i.test(all)) {
+    return 'hadith';
+  }
+
   // قرآن كريم
   if(/\b(quran|quraan|qur'an|koran|kuran|قرآن|قران|مصحف|tajweed|تجويد|tilawat|تلاوة)\b/i.test(all)) {
-    // تمييز القراء الفرديين
     if(/\b(reciter|sheikh|shaykh|imam|qari|قارئ|الشيخ|عبد الباسط|الحصري|المنشاوي|العفاسي|السديس|المعيقلي|الغامدي|الدوسري|الشاطري|أبكر|عباد|القطامي)\b/i.test(all)) {
       return 'reciter';
     }
     return 'quran';
   }
 
-  // أحاديث ودروس
-  if(/\b(hadith|sunnah|sunna|sira|seerah|tafsir|tafseer|fiqh|dars|lesson|lecture|khutbah|sermon|حديث|سنة|سيرة|تفسير|فقه|درس|دروس|خطبة|محاضرة|دعوة|islamic lecture)\b/i.test(all)) {
-    return 'hadith';
-  }
-
-  // قراء (بدون كلمة قرآن صريحة)
+  // قراء
   if(/\b(reciter|sheikh|shaykh|imam|qari|قارئ|الشيخ|عبد الباسط|الحصري|المنشاوي|العفاسي|السديس|المعيقلي|الغامدي|الدوسري|الشاطري|أبكر|عباد|القطامي|مشاري|سعد|ياسر|ماهر|ناصر)\b/i.test(all)) {
     return 'reciter';
   }
 
-  // إخبارية
-  if(/\b(news|akhbar|akhbar|info|actualité|actualite|journal|bbc|cnn|npr|france 24|rfı|rfi|al jazeera|جزيرة|أخبار|اخبار|إخبارية|اخبارية|مباشر|bbc arabic|العربية|ekhbariya|الإخبارية)\b/i.test(all)) {
+  // أخبار
+  if(/\b(news|akhbar|info|actualité|actualite|journal|bbc|cnn|npr|france 24|rfi|al jazeera|جزيرة|أخبار|اخبار|إخبارية|اخبارية|مباشر|العربية|ekhbariya|الإخبارية)\b/i.test(all)) {
     return 'news';
   }
 
@@ -1591,12 +1684,11 @@ function detectCategory(name, url, extras){
     return 'science';
   }
 
-  // ثقافة ومعرفة
+  // ثقافة
   if(/\b(culture|cultures|art|arts|literature|history|heritage|book|books|theatre|theater|poetry|language|civilisation|civilization|ثقافة|أدب|تاريخ|تراث|كتاب|مسرح|شعر|لغة|حضارة|معرفة)\b/i.test(all)) {
     return 'culture';
   }
 
-  // افتراضي: ثقافة ومعرفة (حتى لا يختفي من الفلاتر)
   return 'culture';
 }
 
@@ -1644,15 +1736,9 @@ function filterPlaylistItems(items){
 
   for(const it of items){
     const audioOk = isAudioRadioUrl(it.url, it.name, it.extras);
-    if(!audioOk){
-      rejectedVideo.push(it);
-      continue;
-    }
+    if(!audioOk){ rejectedVideo.push(it); continue; }
     const lang = detectLanguage(it.name, it.url, it.extras);
-    if(!['ar','fr','en'].includes(lang)){
-      rejectedLang.push(it);
-      continue;
-    }
+    if(!['ar','fr','en'].includes(lang)){ rejectedLang.push(it); continue; }
     const cat = detectCategory(it.name, it.url, it.extras);
     accepted.push({...it, lang, cat});
   }
@@ -1670,7 +1756,6 @@ async function importPlaylistText(text, sourceLabel=''){
   }
 
   const {accepted, rejectedVideo, rejectedLang} = filterPlaylistItems(items);
-
   if(!accepted.length){
     status.textContent =
       `⚠️ لم تُقبل أي قناة بعد الفلترة. ` +
@@ -1695,7 +1780,7 @@ async function importPlaylistText(text, sourceLabel=''){
       logo: it.logo || '',
       url: it.url,
       live:true,
-      desc:'مضافة من قائمة تشغيل ' + (sourceLabel || 'M3U') + ' — تصنيف تلقائي: ' + (CAT_LABELS[it.cat]||it.cat) + ' / ' + (LANG_LABELS[it.lang]||it.lang)
+      desc:'مضافة من قائمة تشغيل ' + (sourceLabel || 'M3U') + ' — ' + (CAT_LABELS[it.cat]||it.cat)
     });
     catCount[it.cat] = (catCount[it.cat]||0) + 1;
     langCount[it.lang] = (langCount[it.lang]||0) + 1;
@@ -1709,15 +1794,16 @@ async function importPlaylistText(text, sourceLabel=''){
     .map(([l,n])=>`${LANG_LABELS[l]||l}: ${n}`).join(' • ');
 
   status.textContent =
-    `✅ تمت إضافة ${accepted.length} قناة راديو صوتي. ` +
-    `📊 التصنيف: ${catSummary} | 🌐 اللغة: ${langSummary}. ` +
+    `✅ تمت إضافة ${accepted.length} قناة. 📊 التصنيف: ${catSummary} | 🌐 اللغة: ${langSummary}. ` +
     `⛔ مستبعد: ${rejectedVideo.length} فيديو/TV، ${rejectedLang.length} لغة أخرى. ` +
-    `الإجمالي المخصص: ${state.customChannels.length} (كانت ${before}).`;
-  toast(`✅ أُضيفت ${accepted.length} قناة (مصنّفة تلقائيًا)`);
+    `جارٍ فحص الإشارة تلقائيًا...`;
+  toast(`✅ أُضيفت ${accepted.length} قناة — جارٍ فحص الإشارة`);
+
   accepted.forEach((it,i)=> setTimeout(()=>{
     const ch = state.customChannels[before + i];
     if(ch) checkNetwork(ch);
-  }, i * 200));
+  }, i * 250));
+
   return accepted.length;
 }
 
@@ -1762,7 +1848,9 @@ function addCustomChannel(name, url, icon='📻', logo='', lang='ar'){
   const cat = detectCategory(name, url, '');
   const ch = {id:'custom_'+Date.now(), name:name||'قناة مخصصة', cat, lang, country:'',
               icon, logo, url, live:true, desc:'قناة من Radio Browser — ' + (CAT_LABELS[cat]||cat)};
-  state.customChannels.push(ch); saveCustom(); renderChannels(); return ch;
+  state.customChannels.push(ch); saveCustom(); renderChannels();
+  checkNetwork(ch);
+  return ch;
 }
 
 /* ---------------- Events ---------------- */
@@ -1815,6 +1903,13 @@ function bindEvents(){
 
   /* Delegated clicks */
   document.body.addEventListener('click', e => {
+    // النقر على مؤشر الإشارة = إعادة فحص
+    const sigDot = e.target.closest('[data-signal]');
+    if(sigDot){
+      const ch = getChannel(sigDot.dataset.signal);
+      if(ch){ checkNetwork(ch); toast('⟳ جارٍ إعادة فحص الإشارة...'); }
+      return;
+    }
     const playBtn = e.target.closest('[data-play]');
     if(playBtn){
       const id = playBtn.dataset.play; const ch = getChannel(id);
@@ -1912,7 +2007,11 @@ function bindEvents(){
   $('rbBtn').addEventListener('click', searchRadioBrowser);
   $('rbSearch').addEventListener('keydown', e => { if(e.key === 'Enter') searchRadioBrowser(); });
 
-  audio.addEventListener('playing', () => { state.isPlaying=true; updatePlayerUI(); renderChannels(); updateMediaSessionState(); });
+  audio.addEventListener('playing', () => {
+    state.isPlaying=true;
+    if(state.currentChannel){ state.netStatus[state.currentChannel.id]='ok'; updateSignalUI(state.currentChannel.id); }
+    updatePlayerUI(); renderChannels(); updateMediaSessionState();
+  });
   audio.addEventListener('pause', () => {
     if(!ts.isPlayingHistory){ state.isPlaying=false; updatePlayerUI(); renderChannels(); updateMediaSessionState(); }
   });
@@ -1924,8 +2023,9 @@ function bindEvents(){
   audio.addEventListener('error', () => {
     if(state.currentChannel){
       state.netStatus[state.currentChannel.id] = 'bad';
-      updateNetDot(state.currentChannel.id);
-      toast('⚠️ خطأ في البث — قد يكون الرابط محجوبًا أو غير متاح');
+      updateSignalUI(state.currentChannel.id);
+      updatePlayerUI();
+      toast('🔴 القناة غير متاحة (offline)');
     }
   });
   tsAudio.addEventListener('ended', () => { if(ts.isPlayingHistory) backToLive(); });
@@ -1956,6 +2056,7 @@ async function init(){
   updatePlayerUI();
   updateTimeshiftUI();
   startTimeshiftTick();
+  // فحص الإشارة تلقائيًا لكل القنوات
   const list = allChannels();
   for(let i=0; i<list.length; i++) setTimeout(()=>checkNetwork(list[i]), i * 250);
 }
